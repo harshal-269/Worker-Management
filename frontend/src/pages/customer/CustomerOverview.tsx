@@ -15,6 +15,7 @@ type CustomerOverviewProps = {
   pendingBookings: number;
   completedBookings: number;
   reviewsGiven: number;
+  loading: boolean;
   onFindWorkers: () => void;
 };
 
@@ -23,6 +24,7 @@ export default function CustomerOverview({
   pendingBookings,
   completedBookings,
   reviewsGiven,
+  loading,
   onFindWorkers,
 }: CustomerOverviewProps) {
   const stats = [
@@ -64,7 +66,6 @@ export default function CustomerOverview({
     <div className="space-y-7">
       {/* Welcome banner */}
       <section className="relative isolate overflow-hidden rounded-[28px] bg-[#103d30] p-7 text-white shadow-xl shadow-emerald-950/10 sm:p-10 lg:p-11">
-        {/* Background decoration */}
         <div className="absolute -right-24 -top-32 -z-10 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl" />
         <div className="absolute -bottom-40 right-1/4 -z-10 h-72 w-72 rounded-full bg-teal-400/10 blur-3xl" />
 
@@ -99,7 +100,6 @@ export default function CustomerOverview({
             </button>
           </div>
 
-          {/* Decorative right panel */}
           <div className="hidden w-full max-w-[245px] shrink-0 md:block">
             <div className="relative rounded-[26px] border border-white/15 bg-white/[0.08] p-6 backdrop-blur-md">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-emerald-100">
@@ -134,7 +134,7 @@ export default function CustomerOverview({
         </div>
       </section>
 
-      {/* Statistics heading */}
+      {/* Statistics */}
       <section>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -156,41 +156,57 @@ export default function CustomerOverview({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map((card) => {
-            const Icon = card.icon;
-
-            return (
-              <article
-                key={card.title}
-                className={`group rounded-2xl border ${card.accent} bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-200/60 sm:p-6`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-500">
-                      {card.title}
-                    </p>
-
-                    <p className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-                      {card.value}
-                    </p>
+          {loading
+            ? stats.map((card) => (
+                <article
+                  key={card.title}
+                  aria-label={`Loading ${card.title}`}
+                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1">
+                      <div className="h-4 w-28 animate-pulse rounded bg-slate-200" />
+                      <div className="mt-5 h-10 w-16 animate-pulse rounded-lg bg-slate-200" />
+                    </div>
+                    <div className="h-12 w-12 animate-pulse rounded-2xl bg-slate-100" />
                   </div>
+                  <div className="mt-5 h-4 w-36 animate-pulse rounded bg-slate-100" />
+                </article>
+              ))
+            : stats.map((card) => {
+                const Icon = card.icon;
 
-                  <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${card.iconStyle} transition-transform duration-200 group-hover:scale-110`}
+                return (
+                  <article
+                    key={card.title}
+                    className={`group rounded-2xl border ${card.accent} bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-200/60 sm:p-6`}
                   >
-                    <Icon size={23} strokeWidth={2} />
-                  </div>
-                </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-500">
+                          {card.title}
+                        </p>
+                        <p className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                          {card.value}
+                        </p>
+                      </div>
 
-                <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  <p className="text-xs font-medium text-slate-400">
-                    {card.subtitle}
-                  </p>
-                </div>
-              </article>
-            );
-          })}
+                      <div
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${card.iconStyle} transition-transform duration-200 group-hover:scale-110`}
+                      >
+                        <Icon size={23} strokeWidth={2} />
+                      </div>
+                    </div>
+
+                    <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      <p className="text-xs font-medium text-slate-400">
+                        {card.subtitle}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
         </div>
       </section>
     </div>
