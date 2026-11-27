@@ -43,6 +43,7 @@ public class WorkerServiceOfferingService {
                 .toList();
     }
 
+
     @Transactional
     public WorkerServiceOfferingResponse addOffering(
             String email,
@@ -56,14 +57,24 @@ public class WorkerServiceOfferingService {
                         new RuntimeException("Service not found")
                 );
 
-        if (offeringRepository.existsByWorker_IdAndService_Id(
-                worker.getId(), service.getId())) {
+        // Check whether this worker already has an offering for this service.
+        var existingOffering = offeringRepository
+                .findByWorker_IdAndService_Id(worker.getId(), service.getId());
 
-            throw new RuntimeException(
-                    "You have already added this service"
+        if (existingOffering.isPresent()) {
+
+            WorkerServiceOffering offering = existingOffering.get();
+
+            // Reactivate previously removed service.
+            offering.setPrice(request.getPrice());
+            offering.setActive(true);
+
+            return convertToResponse(
+                    offeringRepository.save(offering)
             );
         }
 
+        // Create a new offering if it does not exist.
         WorkerServiceOffering offering = new WorkerServiceOffering(
                 worker,
                 service,
@@ -74,6 +85,7 @@ public class WorkerServiceOfferingService {
                 offeringRepository.save(offering)
         );
     }
+
 
     @Transactional
     public WorkerServiceOfferingResponse updateOfferingPrice(
