@@ -1,3 +1,4 @@
+import BrandMark from "../BrandMark";
 import { ThemeToggle } from "../theme/ThemeProvider";
 
 import { useEffect, useState, type ReactNode } from "react";
@@ -93,7 +94,7 @@ export default function DashboardLayout({
       <aside id="lw-dashboard-nav" className={`lw-new-sidebar ${mobileMenuOpen ? "lw-mobile-open" : ""}`}>
         <div className="lw-brand-row">
           <NavLink to="/" onClick={closeMobileMenu} className="flex items-center gap-3" aria-label="LocalWorker home">
-            <span className="lw-brand-mark">L</span><span className="lw-nav-label text-xl font-bold tracking-tight">LocalWorker<span className="lw-accent">.</span></span>
+            <BrandMark size={38} /><span className="lw-nav-label text-xl font-bold tracking-tight">LocalWorker<span className="lw-accent">.</span></span>
           </NavLink>
           <button type="button" onClick={closeMobileMenu} aria-label="Close sidebar" className="lg:hidden"><X size={20}/></button>
         </div>

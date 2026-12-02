@@ -1,3 +1,4 @@
+import BrandMark from "../components/BrandMark";
 import { ThemeToggle } from "../components/theme/ThemeProvider";
 
 import { useState } from "react";
@@ -279,12 +280,10 @@ function AdminDashboard() {
       >
         <div className="flex h-20 items-center justify-between border-b border-gray-100 px-6">
           <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-              <BriefcaseBusiness size={22} />
-            </div>
+            <BrandMark />
 
             <span className="text-xl font-bold text-gray-900">
-              Local<span className="text-emerald-600">Worker</span>
+              LocalWorker<span className="text-blue-600">.</span>
             </span>
           </Link>
 

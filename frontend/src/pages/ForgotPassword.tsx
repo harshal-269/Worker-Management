@@ -1,3 +1,4 @@
+import BrandMark from "../components/BrandMark";
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -244,9 +245,7 @@ function ForgotPassword() {
         <div className="auth-brand relative hidden overflow-hidden bg-blue-700 p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
 
           <Link to="/" className="relative flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl font-black text-blue-700">
-              L
-            </div>
+            <BrandMark size={48} />
             <span className="text-2xl font-extrabold">
               LocalWorker
             </span>
@@ -305,9 +304,7 @@ function ForgotPassword() {
             {/* Mobile branding */}
             <div className="mb-8 lg:hidden">
               <Link to="/" className="inline-flex items-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-xl font-black text-white">
-                  L
-                </div>
+                <BrandMark size={40} />
                 <span className="text-xl font-extrabold text-slate-900">
                   LocalWorker
                 </span>

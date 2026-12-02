@@ -1,3 +1,4 @@
+import BrandMark from "../components/BrandMark";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Search, MapPin, Wrench, Zap, Paintbrush, Hammer, Snowflake, Sparkles, Menu, X, CalendarCheck, Star, ShieldCheck, CheckCircle2, LayoutDashboard } from "lucide-react";
@@ -39,7 +40,7 @@ export default function Home() {
   const handleSearch = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); openWorkerSearch(); };
   return <div className="pm-home">
     <header className="pm-header"><nav className="pm-nav pm-wrap" aria-label="Main navigation">
-      <a className="pm-brand" href="/">LocalWorker<span>.</span></a>
+      <a className="pm-brand inline-flex items-center gap-2" href="/"><BrandMark size={32} /><span style={{ color: "var(--pm-ink)" }}>LocalWorker<span>.</span></span></a>
       <div className={`pm-links ${menu ? "pm-open" : ""}`}>
         <a href="#services" onClick={() => setMenu(false)}>Services</a><a href="#how-it-works" onClick={() => setMenu(false)}>How it works</a><a href="#why-us" onClick={() => setMenu(false)}>Why LocalWorker</a>
       </div>
@@ -55,6 +56,6 @@ export default function Home() {
       <section id="services" className="pm-section pm-alt"><div className="pm-wrap"><div className="pm-section-heading"><h2>What needs doing?</h2><p>Everyday essentials. Expert solutions.</p></div><div className="pm-filters" aria-label="Filter services">{filters.map(f => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}</div><div className="pm-catalog">{services.filter(s => filter === "All services" || s.group === filter).map(s => <article key={s.name} className="pm-service"><div className={`pm-art pm-${s.tone}`}><s.icon size={112} strokeWidth={1.25}/></div><h3>{s.name}</h3><p>{s.description}</p><button className="pm-link" onClick={() => openWorkerSearch(s.name)}>Find professionals <ArrowRight size={17}/></button></article>)}</div></div></section>
       <section id="how-it-works" className="pm-wrap pm-section"><div className="pm-section-heading"><h2>Three simple steps.</h2><p>From finding help to getting things done.</p></div><div className="pm-steps">{steps.map((s,i) => <article key={s.title}><div className="pm-step-top"><s.icon size={30}/><span>0{i+1}</span></div><h3>{s.title}</h3><p>{s.description}</p></article>)}</div></section>
       <section id="why-us" className="pm-section pm-alt"><div className="pm-wrap pm-feature"><div><ShieldCheck size={38}/><h2>Make the right choice.</h2><p>Explore local profiles, customer reviews and booking tools in one place.</p><button className="pm-pill pm-blue" onClick={() => openWorkerSearch()}>Find your professional <ArrowRight size={18}/></button></div><div className="pm-feature-worker"><div className="pm-eyebrow">FOR PROFESSIONALS</div><h2>Your skills.<br/>More opportunities.</h2><p>Create your account, list your services and manage requests.</p><button className="pm-pill pm-dark-button" onClick={() => navigate("/register")}>Join LocalWorker <ArrowUpRight size={17}/></button></div></div></section>
-    </main><footer className="pm-wrap pm-footer"><a className="pm-brand" href="/">LocalWorker<span>.</span></a><p>Local services, made simpler.</p><a href="#services">Services</a><a href="#how-it-works">How it works</a><button onClick={() => navigate("/login")}>Sign in</button></footer>
+    </main><footer className="pm-wrap pm-footer"><a className="pm-brand inline-flex items-center gap-2" href="/"><BrandMark size={32} /><span style={{ color: "var(--pm-ink)" }}>LocalWorker<span>.</span></span></a><p>Local services, made simpler.</p><a href="#services">Services</a><a href="#how-it-works">How it works</a><button onClick={() => navigate("/login")}>Sign in</button></footer>
   </div>;
 }

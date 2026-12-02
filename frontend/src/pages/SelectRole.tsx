@@ -1,3 +1,4 @@
+import BrandMark from "../components/BrandMark";
 import { consumeCustomerDestination } from "../utils/customerDestination";
 
 import { useState } from "react";
@@ -8,7 +9,6 @@ import {
   Wrench,
   ArrowRight,
   LoaderCircle,
-  ShieldCheck,
 } from "lucide-react";
 
 import api from "../api/axios";
@@ -130,9 +130,7 @@ function SelectRole() {
   return (
     <div className="lw-auth flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
       <div className="w-full max-w-xl rounded-3xl bg-white p-6  sm:p-10">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
-          <ShieldCheck size={30} />
-        </div>
+        <div className="flex justify-center"><BrandMark size={56} /></div>
 
         <div className="mt-6 text-center">
           <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
