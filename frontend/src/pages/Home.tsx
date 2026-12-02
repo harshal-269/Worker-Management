@@ -1,8 +1,7 @@
 import BrandMark from "../components/BrandMark";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Search, MapPin, Wrench, Zap, Paintbrush, Hammer, Snowflake, Sparkles, Menu, X, CalendarCheck, Star, ShieldCheck, CheckCircle2, LayoutDashboard, Heart, Coffee, Code2 } from "lucide-react";
-import { ThemeToggle } from "../components/theme/ThemeProvider";
+import { ArrowRight, ArrowUpRight, Search, MapPin, Wrench, Zap, Paintbrush, Hammer, Snowflake, Sparkles, Menu, X, CalendarCheck, Star, ShieldCheck, CheckCircle2, LayoutDashboard } from "lucide-react";import { ThemeToggle } from "../components/theme/ThemeProvider";
 
 const services = [
   { name: "Plumbing", description: "Pipes, leaks and fittings.", icon: Wrench, group: "Repairs", tone: "blue" },
