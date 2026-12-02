@@ -1,5 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import api from "../api/axios";
+import { Skeleton, SuccessNotice } from "../components/ui/Primitives";
+import { useWorkerServices } from "../hooks/useWorkerServices";
+import { useWorkerReviews } from "../hooks/useWorkerReviews";
+import { useWorkerBookings } from "../hooks/useWorkerBookings";
+import type { Worker, Booking } from "../types/worker";
+import type { BookingStatus } from "../types/shared";
+export type { Worker, ServiceItem, Booking } from "../types/worker";
+export type { Review } from "../types/shared";
+
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { workerApi } from "../api/services/workerApi";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -18,82 +27,21 @@ import {
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import DashboardLayout, { type DashboardNavItem } from "../components/dashboard/DashboardLayout";
-import WorkerBills from "./worker/WorkerBills";
-import WorkerReviews from "./worker/WorkerReviews";
-import WorkerSettings from "./worker/WorkerSettings";
+
+
+
 import WorkerOverview from "./worker/WorkerOverview";
-import WorkerBookings from "./worker/WorkerBookings";
-import WorkerServices from "./worker/WorkerServices";
 
-type BookingStatus =
-  | "PENDING"
-  | "ACCEPTED"
-  | "IN_PROGRESS"
-  | "COMPLETED"
-  | "REJECTED"
-  | "CANCELLED";
+const WorkerBills = lazy(() => import("./worker/WorkerBills"));
+const WorkerReviews = lazy(() => import("./worker/WorkerReviews"));
+const WorkerSettings = lazy(() => import("./worker/WorkerSettings"));
+const WorkerBookings = lazy(() => import("./worker/WorkerBookings"));
+const WorkerServices = lazy(() => import("./worker/WorkerServices"));
 
-export interface Worker {
-  id: number;
-  name: string;
-  location: string;
-  experience: number;
-  description: string;
-  available: boolean;
-  profileImage: string | null;
-}
 
-export interface ServiceItem {
-  id: number;
-  name: string;
-  description: string;
-  price: number | null;
-  active: boolean;
-}
-
-interface WorkerServiceOffering {
-  id: number;
-  serviceId: number;
-  serviceName: string;
-  serviceDescription: string | null;
-  price: number | null;
-  active: boolean;
-}
-
-export interface Booking {
-  id: number;
-  customerId: number;
-  workerId: number;
-  serviceId: number;
-  serviceName: string;
-  customerName?: string | null;
-  customerEmail?: string | null;
-  customerPhone?: string | null;
-  workerName?: string | null;
-  workerEmail?: string | null;
-  workerPhone?: string | null;
-  workerLocation?: string | null;
-  workerExperience?: number | null;
-  scheduledAt: string;
-  address: string;
-  problemDescription: string;
-  status: BookingStatus;
-  rejectionReason?: string | null;
-  rejectedAt?: string | null;
-}
-
-export interface Review {
-  id: number;
-  bookingId: number;
-  customerId: number;
-  workerId: number;
-  workerName: string;
-  rating: number;
-  comment: string;
-  createdAt: string;
-}
 
 function WorkerDashboard() {
+  const { bookings, setBookings, bookingsLoading, bookingsError, setBookingsError, bookingRevision } = useWorkerBookings();
   const location = useLocation();
   const navigate = useNavigate();
   const routeSection = location.pathname.split("/").filter(Boolean).pop() || "overview";
@@ -131,9 +79,6 @@ function WorkerDashboard() {
   const [isAvailable, setIsAvailable] = useState(true);
   const [availabilityUpdating, setAvailabilityUpdating] = useState(false);
   const [availabilityError, setAvailabilityError] = useState("");
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [bookingsLoading, setBookingsLoading] = useState(true);
-  const [bookingsError, setBookingsError] = useState("");
   const [bookingActionLoading, setBookingActionLoading] = useState<number | null>(null);
   const [rejectingBooking, setRejectingBooking] = useState<Booking | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
@@ -142,66 +87,16 @@ function WorkerDashboard() {
   const [bookingDetailsLoading, setBookingDetailsLoading] = useState(false);
   const [bookingDetailsError, setBookingDetailsError] = useState("");
 
-  const [workerServices, setWorkerServices] = useState<ServiceItem[]>([]);
-  const [serviceCatalog, setServiceCatalog] = useState<ServiceItem[]>([]);
-  const [servicesLoading, setServicesLoading] = useState(true);
-  const [servicesError, setServicesError] = useState("");
-  const [serviceActionLoading, setServiceActionLoading] = useState<number | null>(null);
-  const [selectedServiceId, setSelectedServiceId] = useState("");
-  const [selectedServicePrice, setSelectedServicePrice] = useState("");
-  const [showAddService, setShowAddService] = useState(false);
-  const [editingServiceId, setEditingServiceId] = useState<number | null>(null);
-  const [editingServicePrice, setEditingServicePrice] = useState("");
+  const { workerServices, servicesLoading, servicesError, serviceActionLoading, selectedServiceId, selectedServicePrice, showAddService, editingServiceId, editingServicePrice, availableServices, loadWorkerServices, addWorkerService, startEditingServicePrice, updateWorkerServicePrice, removeWorkerService, setShowAddService, setSelectedServiceId, setSelectedServicePrice, setEditingServicePrice, setEditingServiceId } = useWorkerServices(activeSection);
 
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [reviewsLoading, setReviewsLoading] = useState(true);
-  const [reviewsError, setReviewsError] = useState("");
-  const [averageRating, setAverageRating] = useState(0);
-  const [reviewCount, setReviewCount] = useState(0);
-
-  useEffect(() => {
-    if (!worker?.id) return;
-
-    let cancelled = false;
-
-    const loadReviews = async () => {
-      setReviewsLoading(true);
-      setReviewsError("");
-      try {
-        const [reviewsResponse, ratingResponse, countResponse] = await Promise.all([
-          api.get<Review[]>(`/reviews/worker/${worker.id}`),
-          api.get<{ averageRating: number }>(`/reviews/worker/${worker.id}/rating`),
-          api.get<{ reviewCount: number }>(`/reviews/worker/${worker.id}/count`),
-        ]);
-
-        if (cancelled) return;
-
-        setReviews(reviewsResponse.data ?? []);
-        setAverageRating(Number(ratingResponse.data?.averageRating ?? 0));
-        setReviewCount(Number(countResponse.data?.reviewCount ?? 0));
-      } catch (error) {
-        console.error("Unable to load customer reviews:", error);
-        if (!cancelled) {
-          setReviewsError("Unable to load customer reviews. Please refresh and try again.");
-        }
-      } finally {
-        if (!cancelled) setReviewsLoading(false);
-      }
-    };
-
-    void loadReviews();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [worker?.id]);
+  const { reviews, reviewsLoading, reviewsError, averageRating, reviewCount } = useWorkerReviews(worker?.id, activeSection);
 
   const openBookingDetails = async (bookingId: number) => {
     setBookingDetailsLoading(true);
     setBookingDetailsError("");
     setSelectedBooking(null);
     try {
-      const response = await api.get<Booking>(`/bookings/${bookingId}`);
+      const response = await workerApi.getBooking(bookingId);
       setSelectedBooking(response.data);
     } catch (error) {
       console.error("Unable to load booking details:", error);
@@ -222,7 +117,7 @@ function WorkerDashboard() {
         setWorkerError("");
 
         // Fetch worker details using the existing JWT-enabled Axios client.
-        const response = await api.get<Worker>("/workers/me");
+        const response = await workerApi.getProfile();
 
         if (cancelled) return;
 
@@ -234,7 +129,7 @@ function WorkerDashboard() {
           try {
             const imagePath = response.data.profileImage.replace(/^\/api/, "");
 
-            const imageResponse = await api.get<Blob>(imagePath, {
+            const imageResponse = await workerApi.getImageByPath(imagePath, {
               responseType: "blob",
             });
 
@@ -298,7 +193,7 @@ function WorkerDashboard() {
       setProfileError("");
       setProfileSuccess("");
 
-      const response = await api.put<Worker>("/workers/me/profile", {
+      const response = await workerApi.updateProfile({
         name: profileForm.name.trim(),
         location: profileForm.location.trim(),
         experience: Number(profileForm.experience),
@@ -351,16 +246,9 @@ function WorkerDashboard() {
       const formData = new FormData();
       formData.append("file", file);
 
-      const uploadResponse = await api.post<{
-        message: string;
-        workerId: number;
-        filename: string;
-        imageUrl: string;
-      }>(`/images/upload/worker/${worker.id}`, formData);
+      const uploadResponse = await workerApi.uploadImage(worker.id, formData);
 
-      const imageResponse = await api.get<Blob>(
-        `/images/${uploadResponse.data.filename}`,
-        { responseType: "blob" },
+      const imageResponse = await workerApi.getImage(uploadResponse.data.filename, { responseType: "blob" },
       );
 
       const nextImageUrl = URL.createObjectURL(imageResponse.data);
@@ -390,195 +278,6 @@ function WorkerDashboard() {
   };
 
 
-useEffect(() => {
-  let isMounted = true;
-  let isFetching = false;
-
-  const loadBookings = async (showLoading = false) => {
-    if (isFetching) return;
-
-    try {
-      isFetching = true;
-
-      if (showLoading && isMounted) {
-        setBookingsLoading(true);
-        setBookingsError("");
-      }
-
-      const response = await api.get<Booking[]>("/bookings/my");
-
-      if (isMounted) {
-        setBookings(response.data);
-        setBookingsError("");
-      }
-    } catch (error) {
-      console.error("Unable to load worker bookings:", error);
-
-      if (isMounted && showLoading) {
-        setBookingsError(
-          "Unable to load bookings. Please refresh and try again.",
-        );
-      }
-    } finally {
-      isFetching = false;
-
-      if (isMounted && showLoading) {
-        setBookingsLoading(false);
-      }
-    }
-  };
-
-  // Load bookings immediately when the dashboard opens.
-  void loadBookings(true);
-
-  // Poll only while the dashboard tab is visible.
-  const intervalId = window.setInterval(() => {
-    if (document.visibilityState === "visible") {
-      void loadBookings();
-    }
-  }, 10000);
-
-  // Refresh immediately when the worker returns to this tab.
-  const handleVisibilityChange = () => {
-    if (document.visibilityState === "visible") {
-      void loadBookings();
-    }
-  };
-
-  document.addEventListener("visibilitychange", handleVisibilityChange);
-
-  return () => {
-    isMounted = false;
-    window.clearInterval(intervalId);
-    document.removeEventListener("visibilitychange", handleVisibilityChange);
-  };
-}, []);
-
-
-  const loadWorkerServices = async (showLoading = true) => {
-    try {
-      if (showLoading) setServicesLoading(true);
-      setServicesError("");
-
-      const [offeringsResponse, catalogResponse] = await Promise.all([
-        api.get<WorkerServiceOffering[]>("/workers/me/offerings"),
-        api.get<ServiceItem[]>("/services"),
-      ]);
-
-      const mappedOfferings: ServiceItem[] = offeringsResponse.data.map((offering) => ({
-        id: offering.serviceId,
-        name: offering.serviceName,
-        description: offering.serviceDescription ?? "",
-        price: offering.price,
-        active: offering.active,
-      }));
-
-      setWorkerServices(mappedOfferings);
-      setServiceCatalog(catalogResponse.data);
-    } catch (error) {
-      console.error("Unable to load worker service offerings:", error);
-      setServicesError("Unable to load your services and prices. Please try again.");
-    } finally {
-      if (showLoading) setServicesLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void loadWorkerServices();
-  }, []);
-
-  const addWorkerService = async () => {
-    const serviceId = Number(selectedServiceId);
-    const price = Number(selectedServicePrice);
-
-    if (!serviceId || !Number.isFinite(price) || price < 1 || serviceActionLoading !== null) {
-      setServicesError("Select a service and enter a valid price of at least ₹1.");
-      return;
-    }
-
-    try {
-      setServiceActionLoading(serviceId);
-      setServicesError("");
-
-      await api.post<WorkerServiceOffering>("/workers/me/offerings", {
-        serviceId,
-        price,
-      });
-
-      setSelectedServiceId("");
-      setSelectedServicePrice("");
-      setShowAddService(false);
-      await loadWorkerServices(false);
-    } catch (error) {
-      console.error("Unable to add worker service offering:", error);
-      setServicesError(
-        "Unable to add this service. It may already exist, or the price may be invalid.",
-      );
-    } finally {
-      setServiceActionLoading(null);
-    }
-  };
-
-  const startEditingServicePrice = (service: ServiceItem) => {
-    setEditingServiceId(service.id);
-    setEditingServicePrice(service.price === null ? "" : String(service.price));
-    setServicesError("");
-  };
-
-  const updateWorkerServicePrice = async (serviceId: number) => {
-    const price = Number(editingServicePrice);
-
-    if (!Number.isFinite(price) || price < 1 || serviceActionLoading !== null) {
-      setServicesError("Enter a valid price of at least ₹1.");
-      return;
-    }
-
-    try {
-      setServiceActionLoading(serviceId);
-      setServicesError("");
-
-      await api.put<WorkerServiceOffering>(`/workers/me/offerings/${serviceId}`, {
-        serviceId,
-        price,
-      });
-
-      setEditingServiceId(null);
-      setEditingServicePrice("");
-      await loadWorkerServices(false);
-    } catch (error) {
-      console.error("Unable to update service price:", error);
-      setServicesError("Unable to update this price. Please try again.");
-    } finally {
-      setServiceActionLoading(null);
-    }
-  };
-
-  const removeWorkerService = async (serviceId: number) => {
-    if (serviceActionLoading !== null) return;
-
-    const confirmed = window.confirm(
-      "Are you sure you want to remove this service from your profile?",
-    );
-    if (!confirmed) return;
-
-    try {
-      setServiceActionLoading(serviceId);
-      setServicesError("");
-
-      await api.delete(`/workers/me/offerings/${serviceId}`);
-      await loadWorkerServices(false);
-    } catch (error) {
-      console.error("Unable to remove worker service offering:", error);
-      setServicesError("Unable to remove this service. Please try again.");
-    } finally {
-      setServiceActionLoading(null);
-    }
-  };
-
-  const availableServices = serviceCatalog.filter(
-    (service) => !workerServices.some((assigned) => assigned.id === service.id),
-  );
-
   const workerName = worker?.name ?? (workerLoading ? "Loading..." : "Worker");
 
   const workerInitials =
@@ -605,7 +304,8 @@ useEffect(() => {
     try {
       setBookingActionLoading(bookingId);
       setBookingsError("");
-      const response = await api.put<Booking>(`/bookings/${bookingId}/${action}`);
+      const response = await workerApi.updateBookingStatus(bookingId, action);
+      bookingRevision.current += 1;
       setBookings((currentBookings) =>
         currentBookings.map((booking) =>
           booking.id === bookingId ? response.data : booking,
@@ -657,11 +357,10 @@ useEffect(() => {
       setBookingsError("");
       setRejectionError("");
 
-      const response = await api.put<Booking>(
-        `/bookings/${bookingId}/reject`,
-        { reason },
+      const response = await workerApi.rejectBooking(bookingId, { reason },
       );
 
+      bookingRevision.current += 1;
       setBookings((currentBookings) =>
         currentBookings.map((booking) =>
           booking.id === bookingId ? response.data : booking,
@@ -693,9 +392,7 @@ useEffect(() => {
     setAvailabilityError("");
 
     try {
-      const response = await api.patch<Worker>(
-        "/workers/me/availability",
-        { available: nextAvailability },
+      const response = await workerApi.updateAvailability({ available: nextAvailability },
       );
       setWorker(response.data);
       setIsAvailable(response.data.available);
@@ -746,7 +443,7 @@ useEffect(() => {
       case "IN_PROGRESS":
         return "bg-purple-50 text-purple-700";
       case "COMPLETED":
-        return "bg-emerald-50 text-emerald-700";
+        return "bg-blue-50 text-emerald-700";
       case "REJECTED":
       case "CANCELLED":
         return "bg-red-50 text-red-700";
@@ -831,7 +528,12 @@ useEffect(() => {
             </div>
           )}
 
-{activeSection === "overview" && (
+<Suspense
+            fallback={
+              <Skeleton message="Loading dashboard section…"/>
+            }
+          >
+          {activeSection === "overview" && (
           <WorkerOverview
             worker={worker}
             workerName={workerName}
@@ -931,8 +633,8 @@ useEffect(() => {
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-sm">
-                <div className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-3xl font-bold text-emerald-700 ring-4 ring-emerald-50">
+              <div className="rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-none">
+                <div className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-3xl font-bold text-emerald-700 ring-4 ring-blue-50">
                   {imagePreviewUrl || profileImageUrl ? (
                     <img
                       src={imagePreviewUrl || profileImageUrl || undefined}
@@ -972,7 +674,7 @@ useEffect(() => {
                   type="button"
                   onClick={openEditProfile}
                   disabled={!worker || workerLoading}
-                  className="mt-6 w-full rounded-xl border border-emerald-600 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-6 w-full rounded-xl border border-emerald-600 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Edit Profile
                 </button>
@@ -989,7 +691,7 @@ useEffect(() => {
                   type="button"
                   onClick={() => imageInputRef.current?.click()}
                   disabled={!worker || workerLoading || imageUploading}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Camera size={17} />
                   {imageUploading ? "Uploading picture..." : "Change Profile Picture"}
@@ -1011,7 +713,7 @@ useEffect(() => {
                 )}
               </div>
 
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm lg:col-span-2">
+              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-none lg:col-span-2">
                 <h3 className="text-lg font-bold text-gray-900">
                   Professional Information
                 </h3>
@@ -1086,7 +788,7 @@ useEffect(() => {
                   </div>
                 </div>
 
-                <div className="mt-6 rounded-xl bg-emerald-50 p-4">
+                <div className="mt-6 rounded-xl bg-blue-50 p-4">
                   <div className="flex items-start gap-3">
                     <ShieldCheck
                       size={21}
@@ -1114,11 +816,10 @@ useEffect(() => {
 {activeSection === "settings" && (
             <WorkerSettings isAvailable={isAvailable} />
           )}
+          </Suspense>
 
           {profileSuccess && (
-            <div role="status" className="fixed right-4 top-24 z-[90] rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-medium text-emerald-800 shadow-lg">
-              {profileSuccess}
-            </div>
+            <SuccessNotice onDismiss={() => setProfileSuccess("")}>{profileSuccess}</SuccessNotice>
           )}
 
           {showEditProfile && (
@@ -1130,13 +831,13 @@ useEffect(() => {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="edit-worker-profile-title"
-                className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
+                className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-none sm:p-8"
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-emerald-600">Your account</p>
-                    <h2 id="edit-worker-profile-title" className="mt-1 text-2xl font-extrabold text-gray-900">Edit profile</h2>
+                    <h2 id="edit-worker-profile-title" className="mt-1 text-2xl font-semibold text-gray-900">Edit profile</h2>
                     <p className="mt-1 text-sm text-gray-500">Update the professional information customers see.</p>
                   </div>
                   <button
@@ -1167,7 +868,7 @@ useEffect(() => {
                       maxLength={100}
                       value={profileForm.name}
                       onChange={(event) => setProfileForm((current) => ({ ...current, name: event.target.value }))}
-                      className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                      className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       placeholder="Enter your full name"
                     />
                   </div>
@@ -1182,7 +883,7 @@ useEffect(() => {
                         maxLength={150}
                         value={profileForm.location}
                         onChange={(event) => setProfileForm((current) => ({ ...current, location: event.target.value }))}
-                        className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                        className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         placeholder="City or area"
                       />
                     </div>
@@ -1197,7 +898,7 @@ useEffect(() => {
                         step={1}
                         value={profileForm.experience}
                         onChange={(event) => setProfileForm((current) => ({ ...current, experience: Number(event.target.value) }))}
-                        className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                        className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       />
                     </div>
                   </div>
@@ -1211,7 +912,7 @@ useEffect(() => {
                       rows={5}
                       value={profileForm.description}
                       onChange={(event) => setProfileForm((current) => ({ ...current, description: event.target.value }))}
-                      className="w-full resize-y rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                      className="w-full resize-y rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       placeholder="Describe your skills, experience and the services you provide"
                     />
                     <p className="mt-1 text-right text-xs text-gray-400">{profileForm.description.length}/1000</p>
@@ -1229,7 +930,7 @@ useEffect(() => {
                     <button
                       type="submit"
                       disabled={profileSaving || !profileForm.name.trim() || !profileForm.location.trim() || !profileForm.description.trim() || profileForm.experience < 0 || profileForm.experience > 60}
-                      className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {profileSaving ? "Saving changes..." : "Save changes"}
                     </button>
@@ -1248,13 +949,13 @@ useEffect(() => {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="reject-booking-title"
-                className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
+                className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-none sm:p-8"
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-red-600">Booking decision</p>
-                    <h2 id="reject-booking-title" className="mt-1 text-2xl font-extrabold text-gray-900">Reject booking</h2>
+                    <h2 id="reject-booking-title" className="mt-1 text-2xl font-semibold text-gray-900">Reject booking</h2>
                     <p className="mt-2 text-sm leading-6 text-gray-500">Please explain why you cannot accept this request. The customer will be able to see your reason.</p>
                   </div>
                   <button
@@ -1321,9 +1022,9 @@ useEffect(() => {
 
           {(bookingDetailsLoading || bookingDetailsError || selectedBooking) && (
             <div className="fixed inset-0 z-[80] flex items-center justify-center bg-gray-950/50 p-4" onClick={() => { setSelectedBooking(null); setBookingDetailsError(""); }}>
-              <section role="dialog" aria-modal="true" aria-labelledby="worker-booking-details-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+              <section role="dialog" aria-modal="true" aria-labelledby="worker-booking-details-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-none" onClick={(event) => event.stopPropagation()}>
                 <div className="flex items-start justify-between gap-4">
-                  <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-600">Booking information</p><h2 id="worker-booking-details-title" className="mt-1 text-2xl font-extrabold text-gray-900">Booking details</h2></div>
+                  <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-600">Booking information</p><h2 id="worker-booking-details-title" className="mt-1 text-2xl font-semibold text-gray-900">Booking details</h2></div>
                   <button type="button" onClick={() => { setSelectedBooking(null); setBookingDetailsError(""); }} aria-label="Close details" className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"><X size={20} /></button>
                 </div>
                 {bookingDetailsLoading ? <p className="py-12 text-center text-sm text-gray-500">Loading booking details...</p> :

@@ -81,7 +81,7 @@ const currency = (amount: number) =>
 const statusStyles: Record<BillingStatus, string> = {
   DRAFT: "bg-slate-100 text-slate-700",
   PENDING_APPROVAL: "bg-amber-50 text-amber-700",
-  APPROVED: "bg-emerald-50 text-emerald-700",
+  APPROVED: "bg-blue-50 text-emerald-700",
   REJECTED: "bg-red-50 text-red-700",
 };
 
@@ -366,7 +366,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-emerald-700">
               <Receipt size={22} />
             </div>
 
@@ -381,7 +381,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-start rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-2.5">
+        <div className="flex items-center gap-2 self-start rounded-xl border border-emerald-100 bg-blue-50 px-4 py-2.5">
           <FileText size={16} className="text-emerald-700" />
           <span className="text-sm font-semibold text-emerald-800">
             {acceptedBookings.length} billable bookings
@@ -415,7 +415,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                 key={booking.id}
                 className={`rounded-2xl border bg-white p-5 transition ${
                   isSelected
-                    ? "border-emerald-300 shadow-md shadow-emerald-900/5"
+                    ? "border-emerald-300 shadow-md shadow-blue-900/5"
                     : "border-slate-200 shadow-sm hover:border-slate-300"
                 }`}
               >
@@ -445,7 +445,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                         <span
                           className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
                             booking.status === "COMPLETED"
-                              ? "bg-emerald-50 text-emerald-700"
+                              ? "bg-blue-50 text-emerald-700"
                               : booking.status === "IN_PROGRESS"
                                 ? "bg-blue-50 text-blue-700"
                                 : "bg-amber-50 text-amber-700"
@@ -470,7 +470,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                     className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                       isSelected
                         ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                        : "bg-emerald-700 text-white hover:bg-emerald-800"
+                        : "bg-blue-700 text-white hover:bg-blue-800"
                     }`}
                   >
                     {isSelected ? (
@@ -513,7 +513,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
 
       {/* Selected bill */}
       {bill && selectedBooking && !loading && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-none">
           {/* Bill heading */}
           <div className="border-b border-slate-100 bg-slate-50/80 p-5 sm:p-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
@@ -606,7 +606,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                         </p>
                       </div>
 
-                      <p className="text-2xl font-extrabold tracking-tight text-emerald-700">
+                      <p className="text-2xl font-semibold tracking-tight text-emerald-700">
                         {currency(bill.totalAmount)}
                       </p>
                     </div>
@@ -701,7 +701,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
 
             {/* Add charge section */}
             {isEditable && (
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50/30 p-5">
+              <div className="rounded-2xl border border-emerald-100 bg-blue-50/30 p-5">
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
                     <h4 className="font-bold text-slate-900">
@@ -722,7 +722,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                         setError("");
                         setSuccess("");
                       }}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800"
                     >
                       <Plus size={17} />
                       Add charge
@@ -756,7 +756,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                           }))
                         }
                         placeholder="e.g. Switch Replacement"
-                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                       />
                     </div>
 
@@ -780,7 +780,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                           }))
                         }
                         placeholder="Explain what this charge is for"
-                        className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+                        className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                       />
                     </div>
 
@@ -812,7 +812,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                             }))
                           }
                           placeholder="Enter amount"
-                          className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+                          className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                         />
                       </div>
                     </div>
@@ -831,7 +831,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                       <button
                         type="submit"
                         disabled={saving}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {saving ? (
                           <RefreshCw
@@ -876,7 +876,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
             )}
 
             {bill.billingStatus === "APPROVED" && (
-              <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-blue-50 p-4">
                 <CheckCircle2
                   size={19}
                   className="mt-0.5 shrink-0 text-emerald-700"
@@ -913,7 +913,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                     bill.visitingCharge == null ||
                     selectedBooking.status !== "COMPLETED"
                   }
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Send size={17} />
                   {saving ? "Submitting..." : "Submit final bill"}
@@ -925,7 +925,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
             {success && (
               <p
                 role="status"
-                className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-800"
+                className="rounded-xl border border-emerald-200 bg-blue-50 p-3 text-sm font-medium text-emerald-800"
               >
                 {success}
               </p>

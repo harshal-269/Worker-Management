@@ -37,22 +37,22 @@ export default function CustomerProfile(props: Props) {
   return (
     <div className="space-y-6">
       {/* Profile header */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-6 text-white shadow-lg shadow-emerald-900/10 sm:p-8">
+      <section className="studio-intro relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 studio-intro-ink shadow-none shadow-blue-900/10 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
         <div className="pointer-events-none absolute -bottom-24 right-36 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl" />
 
         <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border studio-intro-line studio-intro-soft px-3 py-1.5 text-xs font-semibold studio-intro-ink">
               <UserCircle size={14} />
               Account settings
             </div>
 
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               My Profile
             </h2>
 
-            <p className="mt-2 max-w-lg text-sm leading-6 text-emerald-100/80">
+            <p className="mt-2 max-w-lg text-sm leading-6 studio-intro-ink">
               Manage your personal information and keep your account details
               up to date.
             </p>
@@ -71,7 +71,7 @@ export default function CustomerProfile(props: Props) {
                 setProfileEditing(true);
               }}
               disabled={!customerProfile || profileLoading}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border studio-intro-line studio-intro-soft px-5 py-3 text-sm font-bold studio-intro-ink transition studio-intro-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Pencil size={16} />
               Edit profile
@@ -104,7 +104,7 @@ export default function CustomerProfile(props: Props) {
       {profileSuccess && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700"
+          className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-blue-50 p-4 text-sm font-medium text-emerald-700"
         >
           <CheckCircle2 size={19} className="shrink-0" />
           {profileSuccess}
@@ -113,7 +113,7 @@ export default function CustomerProfile(props: Props) {
 
       {/* Loading state */}
       {profileLoading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-none">
           <div className="animate-pulse space-y-6">
             <div className="flex items-center gap-4">
               <div className="h-20 w-20 rounded-2xl bg-slate-200" />
@@ -135,14 +135,14 @@ export default function CustomerProfile(props: Props) {
       ) : customerProfile ? (
         <>
           {/* Identity card */}
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-none">
             <div className="p-6 sm:p-8">
               <div className="flex flex-col items-center gap-5 sm:flex-row">
                 <div className="relative">
-                  <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500 to-emerald-800 text-3xl font-extrabold text-white shadow-lg shadow-emerald-700/20">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 text-3xl font-semibold text-white shadow-none shadow-blue-700/20">
                     {initials(customerProfile.name)}
                   </div>
-                  <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-4 border-white bg-emerald-500 text-white">
+                  <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-4 border-white bg-blue-500 text-white">
                     <CheckCircle2 size={15} />
                   </span>
                 </div>
@@ -152,7 +152,7 @@ export default function CustomerProfile(props: Props) {
                     Your account
                   </p>
 
-                  <h3 className="mt-1 break-words text-2xl font-extrabold text-slate-900">
+                  <h3 className="mt-1 break-words text-2xl font-semibold text-slate-900">
                     {customerProfile.name}
                   </h3>
 
@@ -160,7 +160,7 @@ export default function CustomerProfile(props: Props) {
                     {customerProfile.email}
                   </p>
 
-                  <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                  <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
                     <ShieldCheck size={14} />
                     {customerProfile.role}
                   </span>
@@ -170,14 +170,14 @@ export default function CustomerProfile(props: Props) {
           </section>
 
           {/* Profile details / edit form */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-none sm:p-8">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-emerald-700">
                 <UserRound size={20} />
               </div>
 
               <div>
-                <h3 className="font-extrabold text-slate-900">
+                <h3 className="font-semibold text-slate-900">
                   Personal information
                 </h3>
                 <p className="mt-1 text-xs text-slate-500">
@@ -200,7 +200,7 @@ export default function CustomerProfile(props: Props) {
                     Full name
                   </label>
 
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-500/10">
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-500/10">
                     <UserRound
                       size={18}
                       className="shrink-0 text-slate-400"
@@ -267,7 +267,7 @@ export default function CustomerProfile(props: Props) {
                     Phone number
                   </label>
 
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-500/10">
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-500/10">
                     <Phone
                       size={18}
                       className="shrink-0 text-slate-400"
@@ -315,7 +315,7 @@ export default function CustomerProfile(props: Props) {
                     disabled={
                       profileSaving || !profileForm.name.trim()
                     }
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white shadow-none transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {profileSaving ? (
                       <>
@@ -337,7 +337,7 @@ export default function CustomerProfile(props: Props) {
             ) : (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {/* Full name */}
-                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-emerald-200">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-blue-200">
                   <div className="flex items-center gap-2 text-slate-400">
                     <UserRound size={16} />
                     <p className="text-xs font-bold uppercase tracking-wider">
@@ -350,7 +350,7 @@ export default function CustomerProfile(props: Props) {
                 </div>
 
                 {/* Email */}
-                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-emerald-200">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-blue-200">
                   <div className="flex items-center gap-2 text-slate-400">
                     <Mail size={16} />
                     <p className="text-xs font-bold uppercase tracking-wider">
@@ -363,7 +363,7 @@ export default function CustomerProfile(props: Props) {
                 </div>
 
                 {/* Phone */}
-                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-emerald-200">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-blue-200">
                   <div className="flex items-center gap-2 text-slate-400">
                     <Phone size={16} />
                     <p className="text-xs font-bold uppercase tracking-wider">
@@ -376,7 +376,7 @@ export default function CustomerProfile(props: Props) {
                 </div>
 
                 {/* Role */}
-                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-emerald-200">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-blue-200">
                   <div className="flex items-center gap-2 text-slate-400">
                     <ShieldCheck size={16} />
                     <p className="text-xs font-bold uppercase tracking-wider">
@@ -397,7 +397,7 @@ export default function CustomerProfile(props: Props) {
             size={36}
             className="mx-auto text-slate-300"
           />
-          <h3 className="mt-4 font-extrabold text-slate-800">
+          <h3 className="mt-4 font-semibold text-slate-800">
             Profile unavailable
           </h3>
           <p className="mt-2 text-sm text-slate-500">
@@ -406,7 +406,7 @@ export default function CustomerProfile(props: Props) {
           <button
             type="button"
             onClick={() => void loadCustomerProfile()}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800"
           >
             <RefreshCw size={15} />
             Try again

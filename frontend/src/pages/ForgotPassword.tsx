@@ -45,6 +45,7 @@ function ForgotPassword() {
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
+    if (loading) return;
 
     setError("");
     setMessage("");
@@ -82,6 +83,7 @@ function ForgotPassword() {
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
+    if (loading) return;
 
     setError("");
     setMessage("");
@@ -175,6 +177,7 @@ function ForgotPassword() {
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
+    if (loading) return;
 
     setError("");
     setMessage("");
@@ -235,14 +238,13 @@ function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="lw-auth min-h-screen bg-slate-50">
+      <div className="auth-grid grid min-h-screen lg:grid-cols-2">
         {/* Left branding section */}
-        <div className="relative hidden overflow-hidden bg-emerald-700 p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
-          <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-500/40 blur-3xl" />
+        <div className="auth-brand relative hidden overflow-hidden bg-blue-700 p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
 
           <Link to="/" className="relative flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl font-black text-emerald-700">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl font-black text-blue-700">
               L
             </div>
             <span className="text-2xl font-extrabold">
@@ -250,7 +252,7 @@ function ForgotPassword() {
             </span>
           </Link>
 
-          <div className="relative max-w-lg">
+          <div className="auth-brand-copy relative max-w-lg">
             <div className="mb-6 inline-flex rounded-full bg-white/10 px-4 py-2 text-sm font-medium">
               <ShieldCheck className="mr-2" size={18} />
               Account security
@@ -258,12 +260,12 @@ function ForgotPassword() {
 
             <h1 className="text-5xl font-extrabold leading-tight xl:text-6xl">
               Your account.
-              <span className="mt-2 block text-emerald-200">
+              <span className="mt-2 block text-blue-200">
                 Your security.
               </span>
             </h1>
 
-            <p className="mt-6 text-lg leading-8 text-emerald-100">
+            <p className="mt-6 text-lg leading-8 text-blue-100">
               Recover access to your LocalWorker account with a
               secure email verification process.
             </p>
@@ -277,24 +279,24 @@ function ForgotPassword() {
                 <p className="font-bold">
                   Secure password recovery
                 </p>
-                <p className="mt-1 text-sm text-emerald-100">
+                <p className="mt-1 text-sm text-blue-100">
                   Verify your email before changing your password.
                 </p>
               </div>
             </div>
           </div>
 
-          <p className="relative text-sm text-emerald-100">
+          <p className="relative text-sm text-blue-100">
             © {new Date().getFullYear()} LocalWorker. All rights reserved.
           </p>
         </div>
 
         {/* Right content section */}
-        <div className="flex items-center justify-center px-5 py-12 sm:px-10">
-          <div className="w-full max-w-md">
+        <div className="auth-main flex items-center justify-center px-5 py-12 sm:px-10">
+          <div className="auth-form w-full max-w-md">
             <Link
               to="/login"
-              className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-emerald-700"
+              className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-700"
             >
               <ArrowLeft size={17} />
               Back to login
@@ -303,7 +305,7 @@ function ForgotPassword() {
             {/* Mobile branding */}
             <div className="mb-8 lg:hidden">
               <Link to="/" className="inline-flex items-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-xl font-black text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-xl font-black text-white">
                   L
                 </div>
                 <span className="text-xl font-extrabold text-slate-900">
@@ -330,7 +332,7 @@ function ForgotPassword() {
                       key={item}
                       className={`h-1.5 flex-1 rounded-full ${
                         completed || active
-                          ? "bg-emerald-600"
+                          ? "bg-blue-600"
                           : "bg-slate-200"
                       }`}
                     />
@@ -343,7 +345,7 @@ function ForgotPassword() {
             {step === "EMAIL" && (
               <>
                 <div>
-                  <p className="text-sm font-bold uppercase tracking-widest text-emerald-600">
+                  <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
                     Account recovery
                   </p>
 
@@ -358,7 +360,7 @@ function ForgotPassword() {
                 </div>
 
                 <form
-                  onSubmit={handleSendOtp}
+                  aria-busy={loading} onSubmit={handleSendOtp}
                   className="mt-8 space-y-5"
                 >
                   <div>
@@ -369,10 +371,10 @@ function ForgotPassword() {
                       Email address
                     </label>
 
-                    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+                    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
                       <Mail size={19} className="text-slate-400" />
 
-                      <input
+                      <input disabled={loading}
                         id="email"
                         type="email"
                         value={email}
@@ -392,7 +394,7 @@ function ForgotPassword() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 font-bold text-white  transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     {loading && (
                       <LoaderCircle
@@ -410,7 +412,7 @@ function ForgotPassword() {
             {step === "OTP" && (
               <>
                 <div>
-                  <p className="text-sm font-bold uppercase tracking-widest text-emerald-600">
+                  <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
                     Email verification
                   </p>
 
@@ -428,7 +430,7 @@ function ForgotPassword() {
                 </div>
 
                 <form
-                  onSubmit={handleVerifyOtp}
+                  aria-busy={loading} onSubmit={handleVerifyOtp}
                   className="mt-8 space-y-5"
                 >
                   <div>
@@ -439,7 +441,7 @@ function ForgotPassword() {
                       Verification OTP
                     </label>
 
-                    <input
+                    <input disabled={loading}
                       id="otp"
                       type="text"
                       inputMode="numeric"
@@ -456,7 +458,7 @@ function ForgotPassword() {
                       }
                       placeholder="Enter 6-digit OTP"
                       required
-                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-4 text-center text-xl font-bold tracking-[0.5em] outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-4 text-center text-xl font-bold tracking-[0.5em] outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                     />
                   </div>
 
@@ -466,7 +468,7 @@ function ForgotPassword() {
                   <button
                     type="submit"
                     disabled={loading || otp.length !== 6}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 font-bold text-white  transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     {loading && (
                       <LoaderCircle
@@ -482,7 +484,7 @@ function ForgotPassword() {
                       type="button"
                       onClick={goBackToEmail}
                       disabled={loading}
-                      className="font-semibold text-slate-500 transition hover:text-emerald-700"
+                      className="font-semibold text-slate-500 transition hover:text-blue-700"
                     >
                       Change email
                     </button>
@@ -491,7 +493,7 @@ function ForgotPassword() {
                       type="button"
                       onClick={handleResendOtp}
                       disabled={loading || resendCooldown > 0}
-                      className="font-semibold text-emerald-700 transition hover:text-emerald-800 disabled:cursor-not-allowed disabled:text-slate-400"
+                      className="font-semibold text-blue-700 transition hover:text-blue-800 disabled:cursor-not-allowed disabled:text-slate-400"
                     >
                       {resendCooldown > 0
                         ? `Resend in ${resendCooldown}s`
@@ -506,7 +508,7 @@ function ForgotPassword() {
             {step === "PASSWORD" && (
               <>
                 <div>
-                  <p className="text-sm font-bold uppercase tracking-widest text-emerald-600">
+                  <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
                     Create new password
                   </p>
 
@@ -520,7 +522,7 @@ function ForgotPassword() {
                 </div>
 
                 <form
-                  onSubmit={handleResetPassword}
+                  aria-busy={loading} onSubmit={handleResetPassword}
                   className="mt-8 space-y-5"
                 >
                   <div>
@@ -531,13 +533,13 @@ function ForgotPassword() {
                       New password
                     </label>
 
-                    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+                    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
                       <LockKeyhole
                         size={19}
                         className="text-slate-400"
                       />
 
-                      <input
+                      <input disabled={loading}
                         id="newPassword"
                         type={showPassword ? "text" : "password"}
                         value={newPassword}
@@ -579,13 +581,13 @@ function ForgotPassword() {
                       Confirm new password
                     </label>
 
-                    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+                    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
                       <LockKeyhole
                         size={19}
                         className="text-slate-400"
                       />
 
-                      <input
+                      <input disabled={loading}
                         id="confirmPassword"
                         type={
                           showConfirmPassword ? "text" : "password"
@@ -633,7 +635,7 @@ function ForgotPassword() {
                   <button
                     type="submit"
                     disabled={loading || !resetToken}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 font-bold text-white  transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     {loading && (
                       <LoaderCircle
@@ -650,14 +652,14 @@ function ForgotPassword() {
             {/* Success stage */}
             {step === "SUCCESS" && (
               <div className="py-8 text-center">
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
+                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-blue-100">
                   <CheckCircle2
                     size={42}
-                    className="text-emerald-600"
+                    className="text-blue-600"
                   />
                 </div>
 
-                <p className="mt-8 text-sm font-bold uppercase tracking-widest text-emerald-600">
+                <p className="mt-8 text-sm font-bold uppercase tracking-widest text-blue-600">
                   Password updated
                 </p>
 
@@ -673,7 +675,7 @@ function ForgotPassword() {
                 <button
                   type="button"
                   onClick={() => navigate("/login", { replace: true })}
-                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700"
+                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 font-bold text-white  transition hover:bg-blue-700"
                 >
                   <ArrowLeft size={18} />
                   Back to login
@@ -685,7 +687,7 @@ function ForgotPassword() {
               Remember your password?{" "}
               <Link
                 to="/login"
-                className="font-bold text-emerald-700 hover:text-emerald-800"
+                className="font-bold text-blue-700 hover:text-blue-800"
               >
                 Sign in
               </Link>
@@ -712,7 +714,7 @@ function InfoMessage({ message }: { message: string }) {
   return (
     <div
       role="status"
-      className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-800"
+      className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-800"
     >
       {message}
     </div>

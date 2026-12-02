@@ -181,7 +181,7 @@ export default function CustomerBills({
       case "PENDING_APPROVAL":
         return "bg-amber-50 text-amber-700 border-amber-200";
       case "APPROVED":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200";
+        return "bg-blue-50 text-emerald-700 border-emerald-200";
       case "REJECTED":
         return "bg-red-50 text-red-700 border-red-200";
       default:
@@ -205,22 +205,22 @@ export default function CustomerBills({
   return (
     <div id="my-bills" className="scroll-mt-24 space-y-6">
       {/* Header */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-6 text-white shadow-lg shadow-emerald-900/10 sm:p-8">
+      <section className="studio-intro relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 studio-intro-ink shadow-none shadow-blue-900/10 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
         <div className="pointer-events-none absolute -bottom-24 right-36 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl" />
 
         <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border studio-intro-line studio-intro-soft px-3 py-1.5 text-xs font-semibold studio-intro-ink">
               <Receipt size={14} />
               Billing & approvals
             </div>
 
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               My Bills
             </h2>
 
-            <p className="mt-2 max-w-lg text-sm leading-6 text-emerald-100/80">
+            <p className="mt-2 max-w-lg text-sm leading-6 studio-intro-ink">
               Review itemized bills from your service professionals and
               approve or request corrections before payment.
             </p>
@@ -230,7 +230,7 @@ export default function CustomerBills({
             type="button"
             onClick={() => void loadBills()}
             disabled={loading}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border studio-intro-line studio-intro-soft px-5 py-3 text-sm font-bold studio-intro-ink transition studio-intro-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -240,28 +240,28 @@ export default function CustomerBills({
           </button>
         </div>
 
-        <div className="relative mt-7 grid grid-cols-1 gap-3 border-t border-white/15 pt-5 sm:grid-cols-3">
+        <div className="relative mt-7 grid grid-cols-1 gap-3 border-t studio-intro-line pt-5 sm:grid-cols-3">
           <div>
-            <p className="text-xs font-medium text-emerald-100/70">
+            <p className="text-xs font-medium studio-intro-ink">
               Total billed
             </p>
-            <p className="mt-1 text-xl font-extrabold">
+            <p className="mt-1 text-xl font-semibold">
               {currency(totalBilled)}
             </p>
           </div>
 
           <div>
-            <p className="text-xs font-medium text-emerald-100/70">
+            <p className="text-xs font-medium studio-intro-ink">
               Awaiting approval
             </p>
-            <p className="mt-1 text-xl font-extrabold">{pendingCount}</p>
+            <p className="mt-1 text-xl font-semibold">{pendingCount}</p>
           </div>
 
           <div>
-            <p className="text-xs font-medium text-emerald-100/70">
+            <p className="text-xs font-medium studio-intro-ink">
               Approved bills
             </p>
-            <p className="mt-1 text-xl font-extrabold">{approvedCount}</p>
+            <p className="mt-1 text-xl font-semibold">{approvedCount}</p>
           </div>
         </div>
       </section>
@@ -290,7 +290,7 @@ export default function CustomerBills({
       {/* Section heading */}
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
-          <h3 className="text-xl font-extrabold text-slate-900">
+          <h3 className="text-xl font-semibold text-slate-900">
             Your invoices
           </h3>
           <p className="mt-1 text-sm text-slate-500">
@@ -298,7 +298,7 @@ export default function CustomerBills({
           </p>
         </div>
 
-        <span className="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+        <span className="w-fit rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
           {visibleBills.length} bills
         </span>
       </div>
@@ -323,12 +323,12 @@ export default function CustomerBills({
         </div>
       ) : visibleBills.length === 0 ? (
         /* Empty state */
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-emerald-700">
             <ClipboardList size={30} />
           </div>
 
-          <h3 className="mt-5 text-xl font-extrabold text-slate-900">
+          <h3 className="mt-5 text-xl font-semibold text-slate-900">
             No bills to review yet
           </h3>
 
@@ -343,17 +343,17 @@ export default function CustomerBills({
           {visibleBills.map(({ booking, bill }) => (
             <article
               key={booking.id}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:border-emerald-200 hover:shadow-md"
+              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-none transition duration-200 hover:border-blue-200 hover:shadow-none"
             >
               {/* Bill heading */}
               <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:p-6">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-emerald-700">
                     <FileText size={23} />
                   </div>
 
                   <div className="min-w-0">
-                    <h3 className="text-lg font-extrabold text-slate-900">
+                    <h3 className="text-lg font-semibold text-slate-900">
                       {booking.serviceName}
                     </h3>
 
@@ -389,7 +389,7 @@ export default function CustomerBills({
               <div className="p-5 sm:p-6">
                 <div className="mb-4 flex items-center gap-2">
                   <Receipt size={17} className="text-emerald-700" />
-                  <h4 className="text-sm font-extrabold text-slate-800">
+                  <h4 className="text-sm font-semibold text-slate-800">
                     Bill breakdown
                   </h4>
                 </div>
@@ -437,9 +437,9 @@ export default function CustomerBills({
                   </div>
 
                   {/* Total */}
-                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-emerald-50 p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-blue-50 p-4 sm:p-5">
                     <div>
-                      <p className="text-sm font-extrabold text-emerald-950">
+                      <p className="text-sm font-semibold text-emerald-950">
                         Total amount
                       </p>
                       <p className="mt-1 text-xs text-emerald-700">
@@ -447,7 +447,7 @@ export default function CustomerBills({
                       </p>
                     </div>
 
-                    <p className="text-xl font-extrabold text-emerald-800 sm:text-2xl">
+                    <p className="text-xl font-semibold text-emerald-800 sm:text-2xl">
                       {currency(bill.totalAmount)}
                     </p>
                   </div>
@@ -498,7 +498,7 @@ export default function CustomerBills({
                       type="button"
                       onClick={() => void approveBill(booking.id)}
                       disabled={actionBookingId !== null}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white shadow-none transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {actionBookingId === booking.id ? (
                         <>
@@ -520,7 +520,7 @@ export default function CustomerBills({
 
                 {/* Approved message */}
                 {bill.billingStatus === "APPROVED" && (
-                  <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+                  <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-100 bg-blue-50 p-4">
                     <ShieldCheck
                       size={20}
                       className="mt-0.5 shrink-0 text-emerald-700"
@@ -557,7 +557,7 @@ export default function CustomerBills({
             role="dialog"
             aria-modal="true"
             aria-labelledby="reject-customer-bill-title"
-            className="w-full max-w-lg rounded-3xl border border-slate-100 bg-white p-6 shadow-2xl sm:p-8"
+            className="w-full max-w-lg rounded-2xl border border-slate-100 bg-white p-6 shadow-none sm:p-8"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-600">
@@ -566,7 +566,7 @@ export default function CustomerBills({
 
             <h2
               id="reject-customer-bill-title"
-              className="mt-5 text-xl font-extrabold text-slate-900"
+              className="mt-5 text-xl font-semibold text-slate-900"
             >
               Reject bill
             </h2>
@@ -594,7 +594,7 @@ export default function CustomerBills({
               maxLength={1000}
               rows={4}
               placeholder="Describe what needs to be corrected..."
-              className="mt-2 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+              className="mt-2 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
             />
 
             <p className="mt-2 text-right text-xs text-slate-400">

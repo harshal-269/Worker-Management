@@ -29,39 +29,39 @@ export default function CustomerReviews(props: Props) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-6 text-white shadow-lg shadow-emerald-900/10 sm:p-8">
+      <section className="studio-intro relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 studio-intro-ink shadow-none shadow-blue-900/10 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
         <div className="pointer-events-none absolute -bottom-24 right-36 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl" />
 
         <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border studio-intro-line studio-intro-soft px-3 py-1.5 text-xs font-semibold studio-intro-ink">
               <Heart size={14} />
               Your experience matters
             </div>
 
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               My Reviews
             </h2>
 
-            <p className="mt-2 max-w-lg text-sm leading-6 text-emerald-100/80">
+            <p className="mt-2 max-w-lg text-sm leading-6 studio-intro-ink">
               Your feedback helps service professionals grow and helps
               other customers make better decisions.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+          <div className="flex items-center gap-3 rounded-2xl border studio-intro-line studio-intro-soft p-4 backdrop-blur-sm">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
               <Star size={25} className="fill-amber-300" />
             </div>
 
             <div>
-              <p className="text-xs font-medium text-emerald-100/70">
+              <p className="text-xs font-medium studio-intro-ink">
                 Average rating
               </p>
-              <p className="text-2xl font-extrabold">
+              <p className="text-2xl font-semibold">
                 {averageRating}
-                <span className="ml-1 text-sm font-medium text-emerald-100/70">
+                <span className="ml-1 text-sm font-medium studio-intro-ink">
                   / 5
                 </span>
               </p>
@@ -69,20 +69,20 @@ export default function CustomerReviews(props: Props) {
           </div>
         </div>
 
-        <div className="relative mt-7 flex items-center gap-2 border-t border-white/15 pt-5 text-sm text-emerald-100/80">
+        <div className="relative mt-7 flex items-center gap-2 border-t studio-intro-line pt-5 text-sm studio-intro-ink">
           <MessageSquare size={16} />
           <span>
-            You've shared <strong className="text-white">{myReviews.length}</strong>{" "}
+            You've shared <strong className="studio-intro-ink">{myReviews.length}</strong>{" "}
             {myReviews.length === 1 ? "review" : "reviews"}
           </span>
         </div>
       </section>
 
       {/* Reviews section */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-none sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900">
+            <h3 className="text-lg font-semibold text-slate-900">
               Your feedback history
             </h3>
             <p className="mt-1 text-sm text-slate-500">
@@ -90,7 +90,7 @@ export default function CustomerReviews(props: Props) {
             </p>
           </div>
 
-          <span className="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+          <span className="w-fit rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
             {myReviews.length} reviews
           </span>
         </div>
@@ -136,7 +136,7 @@ export default function CustomerReviews(props: Props) {
               <Star size={30} />
             </div>
 
-            <h3 className="mt-5 text-xl font-extrabold text-slate-900">
+            <h3 className="mt-5 text-xl font-semibold text-slate-900">
               No reviews yet
             </h3>
 
@@ -145,7 +145,7 @@ export default function CustomerReviews(props: Props) {
               and leave a review from the My Bookings section.
             </p>
 
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-500 shadow-sm">
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-500 shadow-none">
               <Sparkles size={14} className="text-amber-500" />
               Your feedback makes a difference
             </div>
@@ -156,19 +156,19 @@ export default function CustomerReviews(props: Props) {
             {myReviews.map((review) => (
               <article
                 key={review.id}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
+                className="group rounded-2xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-none"
               >
                 {/* Worker information */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-sm font-extrabold text-emerald-700">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm font-semibold text-emerald-700">
                       {(review.workerName || `W${review.workerId}`)
                         .charAt(0)
                         .toUpperCase()}
                     </div>
 
                     <div className="min-w-0">
-                      <h3 className="truncate font-extrabold text-slate-900">
+                      <h3 className="truncate font-semibold text-slate-900">
                         {review.workerName || `Worker #${review.workerId}`}
                       </h3>
 
@@ -178,7 +178,7 @@ export default function CustomerReviews(props: Props) {
                     </div>
                   </div>
 
-                  <div className="shrink-0 rounded-xl bg-amber-50 px-3 py-2 text-sm font-extrabold text-amber-700">
+                  <div className="shrink-0 rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700">
                     {review.rating}/5
                   </div>
                 </div>

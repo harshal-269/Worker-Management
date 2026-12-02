@@ -8,7 +8,6 @@ import {
   MapPin,
   Power,
   Star,
-  TrendingUp,
   Wallet,
 } from "lucide-react";
 
@@ -86,7 +85,7 @@ export default function WorkerOverview({
       value: completedBookings,
       detail: "Successfully completed",
       icon: CheckCircle2,
-      iconStyle: "bg-emerald-50 text-emerald-600",
+      iconStyle: "bg-blue-50 text-emerald-600",
     },
     {
       label: "Experience",
@@ -99,136 +98,10 @@ export default function WorkerOverview({
 
   return (
     <div className="space-y-8">
-      {/* Welcome banner */}
-      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-600 p-6 text-white shadow-lg sm:p-9">
-        <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-36 right-1/3 -z-10 h-72 w-72 rounded-full bg-white/10" />
-
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
-          <div className="max-w-xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold tracking-wide text-emerald-50">
-              <TrendingUp size={14} />
-              WORKER WORKSPACE
-            </div>
-
-            <p className="text-sm font-medium text-emerald-100">
-              {new Date().toLocaleDateString("en-IN", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </p>
-
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              {workerLoading ? "Welcome back!" : `Welcome back, ${workerName}!`}
-            </h1>
-
-            <p className="mt-3 max-w-lg text-sm leading-7 text-emerald-50 sm:text-base">
-              Here's what's happening with your business today. Manage your
-              bookings, serve customers, and grow your professional presence.
-            </p>
-
-            {worker?.location && (
-              <div className="mt-5 inline-flex items-center gap-2 text-sm text-emerald-100">
-                <MapPin size={16} />
-                {worker.location}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => onNavigate("bookings")}
-              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50"
-            >
-              Manage bookings
-              <ArrowRight size={17} />
-            </button>
-          </div>
-
-          {/* Availability card */}
-          <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-medium text-emerald-100">
-                  Your availability
-                </p>
-                <h2 className="mt-1 text-2xl font-bold">
-                  {isAvailable ? "Available" : "Unavailable"}
-                </h2>
-              </div>
-
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
-                <Power size={23} />
-              </div>
-            </div>
-
-            <p className="mt-3 text-xs leading-5 text-emerald-50">
-              {isAvailable
-                ? "Customers can discover your profile and send booking requests."
-                : "Your profile is currently unavailable for new booking requests."}
-            </p>
-
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isAvailable}
-              aria-label="Worker availability"
-              onClick={onToggleAvailability}
-              disabled={availabilityUpdating || workerLoading || !worker}
-              className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                isAvailable
-                  ? "bg-white text-emerald-800 hover:bg-emerald-50"
-                  : "bg-emerald-950/30 text-white ring-1 ring-white/40 hover:bg-emerald-950/50"
-              }`}
-            >
-              <Power size={16} />
-              {availabilityUpdating
-                ? "Updating availability..."
-                : isAvailable
-                  ? "Set as unavailable"
-                  : "Set as available"}
-            </button>
-
-            {availabilityError && (
-              <p role="alert" className="mt-3 text-xs text-red-100">
-                {availabilityError}
-              </p>
-            )}
-          </div>
-        </div>
+      <section className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
+        <div className="lw-panel p-6 sm:p-8"><p className="lw-muted text-sm">{new Date().toLocaleDateString("en-IN", {weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p><h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{workerLoading ? "Welcome back" : `Welcome back, ${workerName}`}</h2><p className="lw-muted mt-3 text-sm leading-6">Manage requests, keep your services up to date and grow your business.</p>{worker?.location && <p className="lw-muted mt-3 flex items-center gap-2 text-sm"><MapPin size={16}/>{worker.location}</p>}<button type="button" onClick={() => onNavigate("bookings")} className="lw-primary-button mt-6">Manage bookings <ArrowRight size={17}/></button></div>
+        <div className="lw-panel p-6"><div className="flex items-center justify-between"><h2 className="font-semibold">Availability</h2><Power size={20} className="lw-accent"/></div><p className="mt-4 text-2xl font-bold">{workerLoading ? "Loading…" : isAvailable ? "Available" : "Unavailable"}</p><p className="lw-muted mt-2 text-sm leading-6">{isAvailable ? "Customers can send you booking requests." : "Your profile is unavailable for new requests."}</p><button type="button" role="switch" aria-checked={isAvailable} aria-label="Worker availability" disabled={availabilityUpdating || workerLoading || !worker} onClick={onToggleAvailability} className="lw-primary-button mt-5">{availabilityUpdating ? "Updating…" : isAvailable ? "Set as unavailable" : "Set as available"}</button>{availabilityError && <p role="alert" className="mt-3 text-sm text-red-600">{availabilityError}</p>}</div>
       </section>
-
-      {/* Professional profile summary */}
-      <section className="flex flex-col justify-between gap-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
-            <BriefcaseBusiness size={26} />
-          </div>
-
-          <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              Professional profile
-            </p>
-            <h2 className="mt-1 truncate text-lg font-bold text-gray-900">
-              {workerLoading ? "Loading profile..." : workerName}
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              {worker?.experience ?? 0} years of professional experience
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onNavigate("profile")}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
-        >
-          View profile
-          <ArrowRight size={16} />
-        </button>
-      </section>
-
       {/* Performance statistics */}
       <section>
         <div className="mb-5">
@@ -243,21 +116,21 @@ export default function WorkerOverview({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="lw-panel grid grid-cols-2 xl:grid-cols-4">
           {stats.map((stat) => {
             const Icon = stat.icon;
 
             return (
               <div
                 key={stat.label}
-                className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
+                className="lw-metric p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium text-gray-500">
                       {stat.label}
                     </p>
-                    <h3 className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900">
+                    <h3 className="mt-3 text-3xl font-semibold tracking-tight text-gray-900">
                       {stat.value}
                     </h3>
                   </div>
@@ -278,7 +151,7 @@ export default function WorkerOverview({
 
       {/* Upcoming bookings and earnings */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm xl:col-span-2">
+        <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-none xl:col-span-2">
           <div className="flex items-center justify-between gap-3 border-b border-gray-100 p-5 sm:p-6">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
@@ -295,7 +168,7 @@ export default function WorkerOverview({
             <button
               type="button"
               onClick={() => onNavigate("bookings")}
-              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-emerald-700 transition hover:text-emerald-900"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-emerald-700 transition hover:text-blue-900"
             >
               View all
               <ArrowRight size={16} />
@@ -317,7 +190,7 @@ export default function WorkerOverview({
               <button
                 type="button"
                 onClick={() => onNavigate("services")}
-                className="mt-5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                className="mt-5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
               >
                 Manage services
               </button>
@@ -330,7 +203,7 @@ export default function WorkerOverview({
                   className="flex flex-col justify-between gap-4 p-5 transition hover:bg-gray-50/70 sm:flex-row sm:items-center sm:px-6"
                 >
                   <div className="flex min-w-0 items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-emerald-700">
                       <UserRoundIcon />
                     </div>
 
@@ -372,34 +245,7 @@ export default function WorkerOverview({
           )}
         </div>
 
-        {/* Earnings placeholder */}
-        <div className="relative isolate flex flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-700 p-6 text-white shadow-sm">
-          <div className="pointer-events-none absolute -right-16 -top-16 -z-10 h-48 w-48 rounded-full bg-white/10" />
-
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
-            <Wallet size={24} />
-          </div>
-
-          <p className="mt-6 text-sm font-medium text-emerald-100">
-            Your earnings
-          </p>
-
-          <h3 className="mt-2 text-3xl font-extrabold">
-            Not available
-          </h3>
-
-          <div className="mt-4 flex items-center gap-2 text-sm text-emerald-100">
-            <TrendingUp size={16} />
-            <span>Earnings integration pending</span>
-          </div>
-
-          <div className="mt-auto border-t border-white/20 pt-5">
-            <p className="text-sm leading-6 text-emerald-50">
-              Your earnings summary will appear here once booking and payment
-              data are integrated.
-            </p>
-          </div>
-        </div>
+        <div className="lw-panel p-6"><Wallet size={24} className="lw-accent"/><h3 className="mt-4 text-lg font-semibold">Billing workspace</h3><p className="lw-muted mt-2 text-sm leading-6">View your bills and manage payment records. An aggregate earnings summary is not available yet.</p><button type="button" onClick={() => onNavigate("bills")} className="lw-primary-button mt-5">View bills <ArrowRight size={17}/></button></div>
       </section>
 
       {/* Quick actions */}
@@ -444,7 +290,7 @@ export default function WorkerOverview({
                 key={action.section}
                 type="button"
                 onClick={() => onNavigate(action.section)}
-                className="group flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-md"
+                className="group flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 text-left shadow-none transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-none"
               >
                 <div
                   className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${action.style}`}
@@ -463,7 +309,7 @@ export default function WorkerOverview({
 
                 <ArrowRight
                   size={18}
-                  className="shrink-0 text-gray-400 transition group-hover:translate-x-1 group-hover:text-emerald-600"
+                  className="shrink-0 text-gray-400 transition group-hover:translate-x-1 group-hover:text-blue-600"
                 />
               </button>
             );
@@ -471,8 +317,38 @@ export default function WorkerOverview({
         </div>
       </section>
 
+      {/* Professional profile summary */}
+      <section className="flex flex-col justify-between gap-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-none sm:flex-row sm:items-center sm:p-6">
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-emerald-700">
+            <BriefcaseBusiness size={26} />
+          </div>
+
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Professional profile
+            </p>
+            <h2 className="mt-1 truncate text-lg font-bold text-gray-900">
+              {workerLoading ? "Loading profile..." : workerName}
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              {worker?.experience ?? 0} years of professional experience
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigate("profile")}
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-blue-50"
+        >
+          View profile
+          <ArrowRight size={16} />
+        </button>
+      </section>
+
       {/* Profile reminder */}
-      <section className="flex flex-col gap-4 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="flex flex-col gap-4 rounded-2xl border border-emerald-100 bg-blue-50/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
           <h3 className="font-bold text-emerald-950">
             Make your profile stand out
@@ -486,7 +362,7 @@ export default function WorkerOverview({
         <button
           type="button"
           onClick={() => onNavigate("profile")}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800"
         >
           Update profile
           <ArrowRight size={16} />

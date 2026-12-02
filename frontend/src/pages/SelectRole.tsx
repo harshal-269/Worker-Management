@@ -1,3 +1,4 @@
+import { consumeCustomerDestination } from "../utils/customerDestination";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -98,7 +99,7 @@ function SelectRole() {
       if (normalizedRole === "WORKER") {
         navigate("/worker/dashboard", { replace: true });
       } else {
-        navigate("/customer/dashboard", { replace: true });
+        navigate(consumeCustomerDestination(), { replace: true });
       }
     } catch (err: unknown) {
       console.error("Google registration failed:", err);
@@ -127,14 +128,14 @@ function SelectRole() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-xl sm:p-10">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+    <div className="lw-auth flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
+      <div className="w-full max-w-xl rounded-3xl bg-white p-6  sm:p-10">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
           <ShieldCheck size={30} />
         </div>
 
         <div className="mt-6 text-center">
-          <p className="text-sm font-bold uppercase tracking-widest text-emerald-600">
+          <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
             Welcome to LocalWorker
           </p>
 
@@ -161,17 +162,18 @@ function SelectRole() {
           <button
             type="button"
             disabled={loading}
+            aria-pressed={selectedRole === "CUSTOMER"}
             onClick={() => {
               setSelectedRole("CUSTOMER");
               setError("");
             }}
             className={`rounded-2xl border-2 p-6 text-left transition ${
               selectedRole === "CUSTOMER"
-                ? "border-emerald-600 bg-emerald-50 ring-4 ring-emerald-500/10"
-                : "border-slate-200 hover:border-emerald-300 hover:bg-slate-50"
+                ? "border-blue-600 bg-blue-50 ring-4 ring-blue-500/10"
+                : "border-slate-200 hover:border-blue-300 hover:bg-slate-50"
             }`}
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
               <UserRound size={25} />
             </div>
 
@@ -184,7 +186,7 @@ function SelectRole() {
               needs.
             </p>
 
-            <div className="mt-5 text-sm font-bold text-emerald-700">
+            <div className="mt-5 text-sm font-bold text-blue-700">
               {selectedRole === "CUSTOMER" ? "Selected ✓" : "Select Customer"}
             </div>
           </button>
@@ -192,14 +194,15 @@ function SelectRole() {
           <button
             type="button"
             disabled={loading}
+            aria-pressed={selectedRole === "WORKER"}
             onClick={() => {
               setSelectedRole("WORKER");
               setError("");
             }}
             className={`rounded-2xl border-2 p-6 text-left transition ${
               selectedRole === "WORKER"
-                ? "border-emerald-600 bg-emerald-50 ring-4 ring-emerald-500/10"
-                : "border-slate-200 hover:border-emerald-300 hover:bg-slate-50"
+                ? "border-blue-600 bg-blue-50 ring-4 ring-blue-500/10"
+                : "border-slate-200 hover:border-blue-300 hover:bg-slate-50"
             }`}
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
@@ -215,7 +218,7 @@ function SelectRole() {
               around you.
             </p>
 
-            <div className="mt-5 text-sm font-bold text-emerald-700">
+            <div className="mt-5 text-sm font-bold text-blue-700">
               {selectedRole === "WORKER" ? "Selected ✓" : "Select Worker"}
             </div>
           </button>
@@ -234,7 +237,7 @@ function SelectRole() {
           type="button"
           disabled={!selectedRole || loading}
           onClick={handleContinue}
-          className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 font-bold text-white  transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <>

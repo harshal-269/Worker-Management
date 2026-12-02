@@ -1,3 +1,4 @@
+import { Skeleton } from "../../components/ui/Primitives";
 
 import {
   ArrowRight,
@@ -93,20 +94,20 @@ export default function CustomerBookings(props: Props) {
   return (
     <div className="space-y-6">
       {/* Page heading */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-6 text-white shadow-lg shadow-emerald-900/10 sm:p-8">
+      <section className="studio-intro relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 studio-intro-ink shadow-none shadow-blue-900/10 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
         <div className="pointer-events-none absolute -bottom-24 right-36 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl" />
 
         <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border studio-intro-line studio-intro-soft px-3 py-1.5 text-xs font-semibold studio-intro-ink">
               <ClipboardList size={14} />
               Booking management
             </div>
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               My Bookings
             </h2>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-emerald-100/80">
+            <p className="mt-2 max-w-lg text-sm leading-6 studio-intro-ink">
               Keep track of your service requests, check booking progress, and
               manage your appointments.
             </p>
@@ -116,7 +117,7 @@ export default function CustomerBookings(props: Props) {
             type="button"
             onClick={() => void loadBookings()}
             disabled={bookingsLoading}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border studio-intro-line studio-intro-soft px-5 py-3 text-sm font-bold studio-intro-ink transition studio-intro-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -126,7 +127,7 @@ export default function CustomerBookings(props: Props) {
           </button>
         </div>
 
-        <div className="relative mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-5 text-sm text-emerald-100/80">
+        <div className="relative mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t studio-intro-line pt-5 text-sm studio-intro-ink">
           <span className="flex items-center gap-2">
             <ClipboardList size={16} />
             {bookings.length} total bookings
@@ -139,10 +140,10 @@ export default function CustomerBookings(props: Props) {
       </section>
 
       {/* Booking filters */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-none sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900">
+            <h3 className="text-lg font-semibold text-slate-900">
               Your service requests
             </h3>
             <p className="mt-1 text-sm text-slate-500">
@@ -150,7 +151,7 @@ export default function CustomerBookings(props: Props) {
             </p>
           </div>
 
-          <span className="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+          <span className="w-fit rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
             {filteredBookings.length} results
           </span>
         </div>
@@ -167,8 +168,8 @@ export default function CustomerBookings(props: Props) {
               }}
               className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
                 bookingGroup === option.value
-                  ? "bg-emerald-700 text-white shadow-sm shadow-emerald-700/20"
-                  : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                  ? "bg-blue-700 text-white shadow-sm shadow-blue-700/20"
+                  : "border border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
               }`}
             >
               {option.label}
@@ -178,7 +179,7 @@ export default function CustomerBookings(props: Props) {
 
         {/* Search and dropdown filters */}
         <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_210px_180px]">
-          <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-500/10">
+          <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-500/10">
             <Search size={18} className="shrink-0 text-slate-400" />
             <input
               value={bookingSearch}
@@ -199,7 +200,7 @@ export default function CustomerBookings(props: Props) {
               setShowAllBookings(false);
             }}
             aria-label="Filter bookings by status"
-            className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+            className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
           >
             <option value="ALL">All statuses</option>
             <option value="PENDING">Pending</option>
@@ -217,7 +218,7 @@ export default function CustomerBookings(props: Props) {
               setShowAllBookings(false);
             }}
             aria-label="Sort bookings by date"
-            className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+            className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
           >
             <option value="NEWEST">Newest first</option>
             <option value="OLDEST">Oldest first</option>
@@ -260,34 +261,15 @@ export default function CustomerBookings(props: Props) {
 
       {/* Loading state */}
       {bookingsLoading ? (
-        <div className="space-y-4">
-          {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6"
-            >
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex-1 space-y-3">
-                  <div className="h-5 w-40 rounded bg-slate-200" />
-                  <div className="h-3 w-56 max-w-full rounded bg-slate-100" />
-                </div>
-                <div className="h-8 w-24 rounded-full bg-slate-100" />
-              </div>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <div className="h-12 rounded-xl bg-slate-100" />
-                <div className="h-12 rounded-xl bg-slate-100" />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : filteredBookings.length === 0 ? (
+        <Skeleton />
+        ) : filteredBookings.length === 0 ? (
         /* Empty state */
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-emerald-700">
             <CalendarDays size={30} />
           </div>
 
-          <h3 className="mt-5 text-xl font-extrabold text-slate-900">
+          <h3 className="mt-5 text-xl font-semibold text-slate-900">
             {bookings.length === 0
               ? "No bookings yet"
               : "No matching bookings"}
@@ -303,7 +285,7 @@ export default function CustomerBookings(props: Props) {
             <button
               type="button"
               onClick={() => navigate("/customer/dashboard/find-workers")}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white shadow-none transition hover:bg-blue-800"
             >
               Find a worker
               <ArrowRight size={16} />
@@ -316,14 +298,14 @@ export default function CustomerBookings(props: Props) {
           {visibleBookings.map((booking) => (
             <article
               key={booking.id}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:border-emerald-200 hover:shadow-md"
+              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-none transition duration-200 hover:border-blue-200 hover:shadow-none"
             >
               <div className="p-5 sm:p-6">
                 {/* Booking title and actions */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-3">
-                      <h3 className="text-lg font-extrabold text-slate-900 sm:text-xl">
+                      <h3 className="text-lg font-semibold text-slate-900 sm:text-xl">
                         {booking.serviceName ||
                           `Service #${booking.serviceId}`}
                       </h3>
@@ -374,7 +356,7 @@ export default function CustomerBookings(props: Props) {
                 {/* Booking information */}
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   <div className="flex min-w-0 items-start gap-3 rounded-xl bg-slate-50 p-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-sm">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-none">
                       <Clock size={17} />
                     </div>
                     <div className="min-w-0">
@@ -388,7 +370,7 @@ export default function CustomerBookings(props: Props) {
                   </div>
 
                   <div className="flex min-w-0 items-start gap-3 rounded-xl bg-slate-50 p-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-sm">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-none">
                       <MapPin size={17} />
                     </div>
                     <div className="min-w-0">
@@ -419,7 +401,7 @@ export default function CustomerBookings(props: Props) {
                     (myReviews.some(
                       (review) => review.bookingId === booking.id,
                     ) ? (
-                      <span className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700">
+                      <span className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-4 py-2.5 text-sm font-bold text-emerald-700">
                         <CheckCircle2 size={16} />
                         Reviewed
                       </span>
@@ -442,7 +424,7 @@ export default function CustomerBookings(props: Props) {
                   <button
                     type="button"
                     onClick={() => void openBookingDetails(booking.id)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800"
+                    className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800"
                   >
                     View details
                     <ArrowRight size={16} />
@@ -460,7 +442,7 @@ export default function CustomerBookings(props: Props) {
                 onClick={() =>
                   setShowAllBookings((current: boolean) => !current)
                 }
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-6 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-6 py-3 text-sm font-bold text-emerald-700 transition hover:bg-blue-50"
               >
                 {showAllBookings
                   ? "Show less"

@@ -1,3 +1,4 @@
+import { Skeleton } from "../../components/ui/Primitives";
 
 import { useMemo, useState } from "react";
 import {
@@ -77,7 +78,7 @@ export default function WorkerBookings({
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
             Booking management
           </p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
             My Bookings
           </h2>
           <p className="mt-2 text-sm text-gray-500">
@@ -98,7 +99,7 @@ export default function WorkerBookings({
               setShowAllBookings(false);
             }}
             placeholder="Search customer, service, location..."
-            className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+            className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
         </div>
       </div>
@@ -121,18 +122,18 @@ export default function WorkerBookings({
             label: "Completed jobs",
             value: completedCount,
             icon: Check,
-            style: "bg-emerald-50 text-emerald-600",
+            style: "bg-blue-50 text-emerald-600",
           },
         ].map((stat) => {
           const Icon = stat.icon;
           return (
             <div
               key={stat.label}
-              className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
+              className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-5 shadow-none"
             >
               <div>
                 <p className="text-sm font-medium text-gray-500">{stat.label}</p>
-                <p className="mt-2 text-3xl font-extrabold text-gray-900">
+                <p className="mt-2 text-3xl font-semibold text-gray-900">
                   {stat.value}
                 </p>
               </div>
@@ -160,7 +161,7 @@ export default function WorkerBookings({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-none">
         <div className="flex flex-col justify-between gap-2 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:p-6">
           <div>
             <h3 className="text-lg font-bold text-gray-900">
@@ -177,15 +178,7 @@ export default function WorkerBookings({
         </div>
 
         {bookingsLoading ? (
-          <div className="space-y-4 p-6">
-            {[1, 2, 3].map((item) => (
-              <div key={item} className="animate-pulse rounded-xl border border-gray-100 p-5">
-                <div className="h-4 w-36 rounded bg-gray-100" />
-                <div className="mt-3 h-3 w-52 rounded bg-gray-100" />
-                <div className="mt-5 h-8 w-full rounded bg-gray-100" />
-              </div>
-            ))}
-          </div>
+          <Skeleton />
         ) : filteredBookings.length === 0 ? (
           <div className="px-5 py-16 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-50 text-gray-400">
@@ -203,7 +196,7 @@ export default function WorkerBookings({
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="mt-4 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                className="mt-4 text-sm font-semibold text-emerald-700 hover:text-blue-800"
               >
                 Clear search
               </button>
@@ -218,7 +211,7 @@ export default function WorkerBookings({
               >
                 <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
                   <div className="flex min-w-0 items-start gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-sm font-extrabold text-emerald-700">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm font-semibold text-emerald-700">
                       C{booking.customerId}
                     </div>
                     <div className="min-w-0">
@@ -259,7 +252,7 @@ export default function WorkerBookings({
                     <button
                       type="button"
                       onClick={() => void onOpenBookingDetails(booking.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
                     >
                       Details <ArrowRight size={14} />
                     </button>
@@ -273,7 +266,7 @@ export default function WorkerBookings({
                         type="button"
                         onClick={() => void onUpdateBookingStatus(booking.id, "accept")}
                         disabled={bookingActionLoading === booking.id}
-                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50"
                       >
                         <Check size={15} />
                         {bookingActionLoading === booking.id ? "Processing..." : "Accept booking"}
@@ -302,7 +295,7 @@ export default function WorkerBookings({
                       type="button"
                       onClick={() => void onUpdateBookingStatus(booking.id, "complete")}
                       disabled={bookingActionLoading === booking.id}
-                      className="rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                      className="rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50"
                     >
                       {bookingActionLoading === booking.id ? "Updating..." : "Mark as completed"}
                     </button>
@@ -323,7 +316,7 @@ export default function WorkerBookings({
           <button
             type="button"
             onClick={() => setShowAllBookings((current) => !current)}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-blue-50"
           >
             {showAllBookings ? "Show fewer bookings" : `View all ${filteredBookings.length} bookings`}
             <ChevronDown

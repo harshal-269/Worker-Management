@@ -1,3 +1,4 @@
+import { consumeCustomerDestination } from "../utils/customerDestination";
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -57,6 +58,7 @@ function Login() {
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
+    if (loading) return;
 
     setError("");
     setLoading(true);
@@ -118,7 +120,7 @@ function Login() {
       } else if (normalizedRole === "WORKER") {
         navigate("/worker/dashboard", { replace: true });
       } else {
-        navigate("/customer/dashboard", { replace: true });
+        navigate(consumeCustomerDestination(), { replace: true });
       }
     } catch (err: unknown) {
       console.error("Login failed:", err);
@@ -128,7 +130,7 @@ function Login() {
           setError("Invalid email or password. Please try again.");
         } else if (!err.response) {
           setError(
-            "Cannot connect to the backend. Check that Spring Boot is running on port 8080.",
+            "Unable to connect. Check your internet connection and try again.",
           );
         } else {
           setError(
@@ -148,21 +150,20 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="lw-auth min-h-screen bg-slate-50">
+      <div className="auth-grid grid min-h-screen lg:grid-cols-2">
 
         {/* Left branding section */}
-        <div className="relative hidden overflow-hidden bg-emerald-700 p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
-          <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-500/40 blur-3xl" />
+        <div className="auth-brand relative hidden overflow-hidden bg-blue-700 p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
 
           <Link to="/" className="relative flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl font-black text-emerald-700">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl font-black text-blue-700">
               L
             </div>
             <span className="text-2xl font-extrabold">LocalWorker</span>
           </Link>
 
-          <div className="relative max-w-lg">
+          <div className="auth-brand-copy relative max-w-lg">
             <div className="mb-6 inline-flex rounded-full bg-white/10 px-4 py-2 text-sm font-medium">
               <ShieldCheck className="mr-2" size={18} />
               Your local service platform
@@ -170,12 +171,12 @@ function Login() {
 
             <h1 className="text-5xl font-extrabold leading-tight xl:text-6xl">
               Welcome back.
-              <span className="mt-2 block text-emerald-200">
+              <span className="mt-2 block text-blue-200">
                 Let&apos;s get things done.
               </span>
             </h1>
 
-            <p className="mt-6 text-lg leading-8 text-emerald-100">
+            <p className="mt-6 text-lg leading-8 text-blue-100">
               Sign in to discover professionals, manage your bookings, and
               connect with your local community.
             </p>
@@ -186,25 +187,25 @@ function Login() {
               </div>
               <div>
                 <p className="font-bold">Services made simple</p>
-                <p className="mt-1 text-sm text-emerald-100">
+                <p className="mt-1 text-sm text-blue-100">
                   Your next solution is just a few clicks away.
                 </p>
               </div>
             </div>
           </div>
 
-          <p className="relative text-sm text-emerald-100">
+          <p className="relative text-sm text-blue-100">
             © {new Date().getFullYear()} LocalWorker. All rights reserved.
           </p>
         </div>
 
         {/* Right login section */}
-        <div className="flex items-center justify-center px-5 py-12 sm:px-10">
-          <div className="w-full max-w-md">
+        <div className="auth-main flex items-center justify-center px-5 py-12 sm:px-10">
+          <div className="auth-form w-full max-w-md">
 
             <Link
               to="/"
-              className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-emerald-700"
+              className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-700"
             >
               <ArrowLeft size={17} />
               Back to home
@@ -212,7 +213,7 @@ function Login() {
 
             <div className="mb-8 lg:hidden">
               <Link to="/" className="inline-flex items-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-xl font-black text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-xl font-black text-white">
                   L
                 </div>
                 <span className="text-xl font-extrabold">LocalWorker</span>
@@ -220,7 +221,7 @@ function Login() {
             </div>
 
             <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-emerald-600">
+              <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
                 Welcome back
               </p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
@@ -232,7 +233,7 @@ function Login() {
             </div>
 
             {/* Email and password login */}
-            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <form aria-busy={loading} onSubmit={handleSubmit} className="mt-8 space-y-5">
               <div>
                 <label
                   htmlFor="email"
@@ -241,9 +242,9 @@ function Login() {
                   Email address
                 </label>
 
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
                   <Mail size={19} className="text-slate-400" />
-                  <input
+                  <input disabled={loading}
                     id="email"
                     type="email"
                     value={email}
@@ -267,15 +268,15 @@ function Login() {
 
                   <Link
                     to="/forgot-password"
-                    className="text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                    className="text-sm font-semibold text-blue-700 hover:text-blue-800"
                   >
                     Forgot password?
                   </Link>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
                   <LockKeyhole size={19} className="text-slate-400" />
-                  <input
+                  <input disabled={loading}
                     id="password"
                     type={showPassword ? "text" : "password"}
                     value={password}
@@ -313,7 +314,7 @@ function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 font-bold text-white  transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {loading && (
                   <LoaderCircle size={19} className="animate-spin" />
@@ -334,6 +335,7 @@ function Login() {
             <button
               type="button"
               onClick={handleGoogleLogin}
+              disabled={loading}
               className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
             >
               <svg viewBox="0 0 48 48" className="h-5 w-5">
@@ -369,14 +371,13 @@ function Login() {
 
             <Link
               to="/register"
-              className="flex w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3.5 font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50"
+              className="flex w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3.5 font-bold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50"
             >
               Create an account
             </Link>
 
             <p className="mt-8 text-center text-xs leading-6 text-slate-400">
-              By continuing, you agree to our Terms of Service and Privacy
-              Policy.
+              Sign in to manage your LocalWorker account.
             </p>
           </div>
         </div>

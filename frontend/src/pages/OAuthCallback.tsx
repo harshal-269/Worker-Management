@@ -1,3 +1,4 @@
+import { consumeCustomerDestination } from "../utils/customerDestination";
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -23,7 +24,7 @@ function getDashboardPath(role: string): string {
       return "/worker/dashboard";
 
     case "CUSTOMER":
-      return "/customer/dashboard";
+      return consumeCustomerDestination();
 
     default:
       throw new Error("Unknown user role: " + role);
@@ -154,8 +155,8 @@ function OAuthCallback() {
   }, [navigate]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-lg">
+    <div className="lw-auth flex min-h-screen items-center justify-center bg-slate-50 px-4">
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center ">
         {error ? (
           <>
             <h2 className="text-xl font-bold text-red-600">
@@ -166,14 +167,14 @@ function OAuthCallback() {
 
             <button
               onClick={() => navigate("/login", { replace: true })}
-              className="mt-6 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700"
+              className="mt-6 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700"
             >
               Back to Login
             </button>
           </>
         ) : (
           <>
-            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-emerald-200 border-t-emerald-600" />
+            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
 
             <h2 className="mt-5 text-xl font-bold text-slate-900">
               Completing Google Login...

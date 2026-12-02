@@ -1,3 +1,4 @@
+import { ThemeToggle } from "../components/theme/ThemeProvider";
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -172,10 +173,7 @@ function AdminDashboard() {
     setActiveSection(section);
     setSidebarOpen(false);
 
-    document.getElementById(section)?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+    window.scrollTo({ top: 0 });
   };
 
   const updateWorkerStatus = (
@@ -266,7 +264,7 @@ function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800">
+    <div className="lw-studio studio-admin min-h-screen bg-gray-50 text-gray-800">
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
@@ -281,7 +279,7 @@ function AdminDashboard() {
       >
         <div className="flex h-20 items-center justify-between border-b border-gray-100 px-6">
           <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
               <BriefcaseBusiness size={22} />
             </div>
 
@@ -301,7 +299,7 @@ function AdminDashboard() {
 
         <div className="px-5 py-6">
           <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white">
               <ShieldCheck size={23} />
             </div>
 
@@ -313,7 +311,7 @@ function AdminDashboard() {
         </div>
 
         <p className="px-5 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
-          ADMIN WORKSPACE
+          Administration
         </p>
 
         <nav className="flex-1 space-y-1 px-3">
@@ -327,7 +325,7 @@ function AdminDashboard() {
                 onClick={() => navigateToSection(item.id)}
                 className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition ${
                   active
-                    ? "bg-emerald-600 text-white shadow-md shadow-emerald-100"
+                    ? "bg-blue-600 text-white shadow-md shadow-emerald-100"
                     : "text-gray-600 hover:bg-emerald-50 hover:text-emerald-700"
                 }`}
               >
@@ -368,7 +366,7 @@ function AdminDashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4"><ThemeToggle/>
             <button
               aria-label="Notifications"
               className="relative rounded-xl border border-gray-200 p-2.5 text-gray-600 hover:bg-gray-50"
@@ -385,15 +383,15 @@ function AdminDashboard() {
           </div>
         </header>
 
-        <div className="mx-auto max-w-7xl space-y-8 p-4 sm:p-6 lg:p-10">
-          <section id="overview" className="scroll-mt-28">
+        <div className="mx-auto max-w-7xl space-y-8 p-4 sm:p-6 lg:p-10"><p className="studio-demo">Demo data · Changes are local to this session.</p>
+          <section id="overview" hidden={activeSection !== "overview"} className="scroll-mt-28">
             <div>
               <p className="text-sm font-semibold text-emerald-700">
                 PLATFORM OVERVIEW
               </p>
 
               <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
-                Welcome, Administrator 👋
+                Platform overview
               </h2>
 
               <p className="mt-2 text-gray-500">
@@ -437,7 +435,7 @@ function AdminDashboard() {
                 return (
                   <div
                     key={stat.title}
-                    className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                    className="rounded-2xl border border-gray-100 bg-white p-5 shadow-none transition hover:-translate-y-1 hover:shadow-none"
                   >
                     <div className="flex items-start justify-between">
                       <div>
@@ -463,7 +461,7 @@ function AdminDashboard() {
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm xl:col-span-2">
+              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-none xl:col-span-2">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h3 className="text-lg font-bold text-gray-900">
@@ -531,7 +529,7 @@ function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-emerald-700 p-6 text-white shadow-sm">
+              <div className="rounded-2xl bg-blue-700 p-6 text-white shadow-none">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
                   <TrendingUp size={25} />
                 </div>
@@ -540,7 +538,7 @@ function AdminDashboard() {
                   Platform status
                 </p>
 
-                <h3 className="mt-2 text-2xl font-bold">All systems ready</h3>
+                <h3 className="mt-2 text-2xl font-bold">Demo workspace</h3>
 
                 <p className="mt-3 text-sm leading-6 text-emerald-100">
                   This dashboard is using sample data. Live platform metrics
@@ -555,7 +553,7 @@ function AdminDashboard() {
             </div>
           </section>
 
-          <section id="customers" className="scroll-mt-28">
+          <section id="customers" hidden={activeSection !== "customers"} className="scroll-mt-28">
             <div>
               <p className="text-sm font-semibold text-emerald-700">
                 CUSTOMER MANAGEMENT
@@ -568,7 +566,7 @@ function AdminDashboard() {
               </p>
             </div>
 
-            <div className="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-none">
               <div className="border-b border-gray-100 p-4 sm:p-5">
                 <div className="relative max-w-md">
                   <Search
@@ -664,7 +662,7 @@ function AdminDashboard() {
             </div>
           </section>
 
-          <section id="workers" className="scroll-mt-28">
+          <section id="workers" hidden={activeSection !== "workers"} className="scroll-mt-28">
             <div>
               <p className="text-sm font-semibold text-emerald-700">
                 WORKER MANAGEMENT
@@ -677,7 +675,7 @@ function AdminDashboard() {
               </p>
             </div>
 
-            <div className="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-none">
               <div className="border-b border-gray-100 p-4 sm:p-5">
                 <div className="relative max-w-md">
                   <Search
@@ -841,7 +839,7 @@ function AdminDashboard() {
             </p>
           </section>
 
-          <section id="bookings" className="scroll-mt-28">
+          <section id="bookings" hidden={activeSection !== "bookings"} className="scroll-mt-28">
             <div>
               <p className="text-sm font-semibold text-emerald-700">
                 BOOKING MANAGEMENT
@@ -854,7 +852,7 @@ function AdminDashboard() {
               </p>
             </div>
 
-            <div className="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-none">
               <div className="border-b border-gray-100 p-4 sm:p-5">
                 <div className="relative max-w-md">
                   <Search

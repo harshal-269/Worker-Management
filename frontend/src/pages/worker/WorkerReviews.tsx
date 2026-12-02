@@ -23,7 +23,7 @@ export default function WorkerReviews({
         <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
           Customer feedback
         </p>
-        <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
           Reviews & Ratings
         </h2>
         <p className="mt-2 text-sm text-gray-500">
@@ -32,13 +32,13 @@ export default function WorkerReviews({
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-600 p-6 text-white shadow-sm lg:col-span-2">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-800 to-teal-600 p-6 text-white shadow-none lg:col-span-2">
           <div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-white/10" />
           <p className="text-sm font-medium text-emerald-100">
             Your average rating
           </p>
           <div className="mt-4 flex flex-wrap items-end gap-4">
-            <span className="text-6xl font-extrabold tracking-tight">
+            <span className="text-6xl font-semibold tracking-tight">
               {reviewCount > 0 ? averageRating.toFixed(1) : "—"}
             </span>
             <div className="pb-2">
@@ -66,14 +66,14 @@ export default function WorkerReviews({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-none">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
             <MessageSquare size={22} />
           </div>
           <p className="mt-6 text-sm font-medium text-gray-500">
             Total reviews
           </p>
-          <p className="mt-2 text-4xl font-extrabold text-gray-900">
+          <p className="mt-2 text-4xl font-semibold text-gray-900">
             {reviewCount}
           </p>
           <p className="mt-2 text-xs text-gray-400">
@@ -126,7 +126,7 @@ export default function WorkerReviews({
                 Feedback from your completed jobs.
               </p>
             </div>
-            <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
               {reviews.length} shown
             </span>
           </div>
@@ -135,11 +135,11 @@ export default function WorkerReviews({
             {reviews.map((review) => (
               <article
                 key={review.id}
-                className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                className="rounded-2xl border border-gray-100 bg-white p-6 shadow-none transition hover:-translate-y-0.5 hover:shadow-none"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 font-bold text-emerald-700">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 font-bold text-emerald-700">
                       C{review.customerId}
                     </div>
                     <div className="min-w-0">

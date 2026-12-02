@@ -1,19 +1,63 @@
+import { Skeleton } from "./components/ui/Primitives";
+import { ThemeProvider, ThemeToggle } from "./components/theme/ThemeProvider";
+import { useLocation } from "react-router-dom";
 
-import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+} from "react-router-dom";
 
 import api from "./api/axios";
 
-import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import ForgotPassword from "./pages/ForgotPassword";
-import OAuthCallback from "./pages/OAuthCallback";
-import SelectRole from "./pages/SelectRole";
+// ================================
+// LAZY-LOADED PUBLIC PAGES
+// ================================
 
-import CustomerDashboard from "./pages/CustomerDashboard";
-import WorkerDashboard from "./pages/WorkerDashboard";
-import AdminDashboard from "./pages/AdminDashboard";
+const Home = lazy(() => import("./pages/Home"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+
+const ForgotPassword = lazy(
+  () => import("./pages/ForgotPassword")
+);
+
+const OAuthCallback = lazy(
+  () => import("./pages/OAuthCallback")
+);
+
+const SelectRole = lazy(
+  () => import("./pages/SelectRole")
+);
+
+// ================================
+// LAZY-LOADED DASHBOARDS
+// ================================
+
+const CustomerDashboard = lazy(
+  () => import("./pages/CustomerDashboard")
+);
+
+const WorkerDashboard = lazy(
+  () => import("./pages/WorkerDashboard")
+);
+
+const AdminDashboard = lazy(
+  () => import("./pages/AdminDashboard")
+);
+
+// ================================
+// TYPES
+// ================================
 
 interface RefreshResponse {
   token?: string;
@@ -22,13 +66,29 @@ interface RefreshResponse {
   name?: string;
 }
 
-// Share one refresh request across React StrictMode effect executions.
+// ================================
+// REUSABLE LOADING COMPONENT
+// ================================
+
+function PageLoader({
+  message = "Loading your page...",
+}: {
+  message?: string;
+}) {
+  return <div className="lw-ui-page-loading"><Skeleton message={message}/></div>;
+}
+
+// ================================
+// AUTHENTICATION INITIALIZATION
+// ================================
+
+// Share one refresh request across StrictMode executions.
 let sessionRestorePromise: Promise<void> | null = null;
 
 function AuthInitializer({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const [initialized, setInitialized] = useState(false);
 
@@ -76,27 +136,31 @@ function AuthInitializer({
       })();
     }
 
+    let active = true;
+
     sessionRestorePromise.then(() => {
-      setInitialized(true);
+      if (active) {
+        setInitialized(true);
+      }
     });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (!initialized) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
-
-          <p className="mt-4 text-sm font-medium text-gray-600">
-            Restoring your session...
-          </p>
-        </div>
-      </div>
+      <PageLoader message="Restoring your session..." />
     );
   }
 
   return <>{children}</>;
 }
+
+// ================================
+// 404 PAGE
+// ================================
 
 function NotFound() {
   return (
@@ -115,7 +179,7 @@ function NotFound() {
 
       <Link
         to="/"
-        className="mt-6 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white transition hover:bg-emerald-700"
+        className="mt-6 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
       >
         Back to Home
       </Link>
@@ -123,43 +187,77 @@ function NotFound() {
   );
 }
 
+// ================================
+// APPLICATION ROUTES
+// ================================
+
+function PublicThemeToggle() {
+  const { pathname } = useLocation();
+  return pathname === "/" || /^(\/customer\/dashboard|\/worker\/dashboard|\/admin\/dashboard)/.test(pathname) ? null : <ThemeToggle floating />;
+}
+
 function App() {
   return (
+    <ThemeProvider>
     <BrowserRouter>
+      <PublicThemeToggle />
       <AuthInitializer>
-        <Routes>
-          <Route path="/" element={<Home />} />
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            {/* Public routes */}
 
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/" element={<Home />} />
 
-          {/* Google OAuth routes */}
-          <Route path="/oauth2/callback" element={<OAuthCallback />} />
-          <Route path="/select-role" element={<SelectRole />} />
+            <Route path="/login" element={<Login />} />
 
-          {/* Customer dashboard */}
-          <Route
-            path="/customer/dashboard/*"
-            element={<CustomerDashboard />}
-          />
+            <Route path="/register" element={<Register />} />
 
-          {/* Worker dashboard */}
-          <Route
-            path="/worker/dashboard/*"
-            element={<WorkerDashboard />}
-          />
+            <Route
+              path="/forgot-password"
+              element={<ForgotPassword />}
+            />
 
-          {/* Admin dashboard */}
-          <Route
-            path="/admin/dashboard"
-            element={<AdminDashboard />}
-          />
+            {/* Google OAuth routes */}
 
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            <Route
+              path="/oauth2/callback"
+              element={<OAuthCallback />}
+            />
+
+            <Route
+              path="/select-role"
+              element={<SelectRole />}
+            />
+
+            {/* Customer dashboard */}
+
+            <Route
+              path="/customer/dashboard/*"
+              element={<CustomerDashboard />}
+            />
+
+            {/* Worker dashboard */}
+
+            <Route
+              path="/worker/dashboard/*"
+              element={<WorkerDashboard />}
+            />
+
+            {/* Admin dashboard */}
+
+            <Route
+              path="/admin/dashboard"
+              element={<AdminDashboard />}
+            />
+
+            {/* Fallback route */}
+
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </AuthInitializer>
     </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

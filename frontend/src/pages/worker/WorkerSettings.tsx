@@ -20,7 +20,7 @@ export default function WorkerSettings({ isAvailable }: WorkerSettingsProps) {
         <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
           Preferences
         </p>
-        <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
           Settings
         </h2>
         <p className="mt-2 text-sm text-gray-500">
@@ -28,9 +28,9 @@ export default function WorkerSettings({ isAvailable }: WorkerSettingsProps) {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-none">
         <div className="flex items-center gap-3 border-b border-gray-100 pb-5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-emerald-700">
             <Settings size={22} />
           </div>
           <div>
@@ -44,7 +44,7 @@ export default function WorkerSettings({ isAvailable }: WorkerSettingsProps) {
         <div className="divide-y divide-gray-100">
           <div className="flex flex-col justify-between gap-3 py-5 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-emerald-700">
                 <Power size={19} />
               </div>
               <div>
@@ -61,13 +61,13 @@ export default function WorkerSettings({ isAvailable }: WorkerSettingsProps) {
             <span
               className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-2 text-xs font-bold ${
                 isAvailable
-                  ? "bg-emerald-50 text-emerald-700"
+                  ? "bg-blue-50 text-emerald-700"
                   : "bg-gray-100 text-gray-600"
               }`}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
-                  isAvailable ? "bg-emerald-500" : "bg-gray-400"
+                  isAvailable ? "bg-blue-500" : "bg-gray-400"
                 }`}
               />
               {isAvailable ? "Currently available" : "Currently unavailable"}
@@ -89,7 +89,7 @@ export default function WorkerSettings({ isAvailable }: WorkerSettingsProps) {
                 onClick={() => {
                   window.location.href = "/worker/dashboard/profile";
                 }}
-                className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 transition hover:text-emerald-900"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 transition hover:text-blue-900"
               >
                 Manage profile <ArrowRight size={15} />
               </button>
@@ -116,7 +116,7 @@ export default function WorkerSettings({ isAvailable }: WorkerSettingsProps) {
         </div>
       </div>
 
-      <div className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5">
+      <div className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-blue-50/70 p-5">
         <ShieldCheck size={21} className="mt-0.5 shrink-0 text-emerald-700" />
         <div>
           <h3 className="font-bold text-emerald-950">

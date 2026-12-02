@@ -84,6 +84,7 @@ function Register() {
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+    if (loading) return;
 
     setError("");
     setSuccess("");
@@ -137,6 +138,7 @@ function Register() {
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+    if (loading) return;
 
     setError("");
     setSuccess("");
@@ -247,15 +249,14 @@ function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="lw-auth min-h-screen bg-slate-50">
+      <div className="auth-grid grid min-h-screen lg:grid-cols-2">
 
         {/* Left panel */}
-        <div className="relative hidden overflow-hidden bg-emerald-700 p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
-          <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-500/40 blur-3xl" />
+        <div className="auth-brand relative hidden overflow-hidden bg-blue-700 p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
 
           <Link to="/" className="relative flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl font-black text-emerald-700">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl font-black text-blue-700">
               L
             </div>
 
@@ -264,7 +265,7 @@ function Register() {
             </span>
           </Link>
 
-          <div className="relative max-w-lg">
+          <div className="auth-brand-copy relative max-w-lg">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium">
               <CheckCircle2 size={18} />
               Join your local community
@@ -272,12 +273,12 @@ function Register() {
 
             <h1 className="text-5xl font-extrabold leading-tight xl:text-6xl">
               One platform.
-              <span className="mt-2 block text-emerald-200">
+              <span className="mt-2 block text-blue-200">
                 Endless possibilities.
               </span>
             </h1>
 
-            <p className="mt-6 text-lg leading-8 text-emerald-100">
+            <p className="mt-6 text-lg leading-8 text-blue-100">
               Find trusted professionals for your home or grow your
               business by connecting with customers in your area.
             </p>
@@ -290,7 +291,7 @@ function Register() {
 
                 <div>
                   <p className="font-bold">For customers</p>
-                  <p className="mt-1 text-sm text-emerald-100">
+                  <p className="mt-1 text-sm text-blue-100">
                     Discover and book local professionals.
                   </p>
                 </div>
@@ -303,7 +304,7 @@ function Register() {
 
                 <div>
                   <p className="font-bold">For professionals</p>
-                  <p className="mt-1 text-sm text-emerald-100">
+                  <p className="mt-1 text-sm text-blue-100">
                     Showcase your skills and find opportunities.
                   </p>
                 </div>
@@ -311,18 +312,18 @@ function Register() {
             </div>
           </div>
 
-          <p className="relative text-sm text-emerald-100">
+          <p className="relative text-sm text-blue-100">
             © {new Date().getFullYear()} LocalWorker. All rights reserved.
           </p>
         </div>
 
         {/* Registration section */}
-        <div className="flex items-center justify-center px-5 py-10 sm:px-10">
-          <div className="w-full max-w-md">
+        <div className="auth-main flex items-center justify-center px-5 py-10 sm:px-10">
+          <div className="auth-form w-full max-w-md">
 
             <Link
               to="/"
-              className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-emerald-700"
+              className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-700"
             >
               <ArrowLeft size={17} />
               Back to home
@@ -330,7 +331,7 @@ function Register() {
 
             <div className="mb-7 lg:hidden">
               <Link to="/" className="inline-flex items-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-xl font-black text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-xl font-black text-white">
                   L
                 </div>
 
@@ -342,7 +343,7 @@ function Register() {
 
             {/* Heading */}
             <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-emerald-600">
+              <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
                 {verified
                   ? "Registration completed"
                   : otpSent
@@ -370,8 +371,8 @@ function Register() {
             {/* Success screen */}
             {verified ? (
               <div className="mt-8 space-y-6">
-                <div className="flex flex-col items-center rounded-2xl border border-emerald-200 bg-emerald-50 px-6 py-9 text-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                <div className="flex flex-col items-center rounded-2xl border border-blue-200 bg-blue-50 px-6 py-9 text-center">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-700">
                     <CheckCircle2 size={34} />
                   </div>
 
@@ -387,7 +388,7 @@ function Register() {
                 {success && (
                   <div
                     role="status"
-                    className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700"
+                    className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700"
                   >
                     {success}
                   </div>
@@ -395,7 +396,7 @@ function Register() {
 
                 <Link
                   to="/login"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 font-bold text-white  transition hover:bg-blue-700"
                 >
                   Continue to login
                   <ArrowRight size={19} />
@@ -405,12 +406,12 @@ function Register() {
 
               /* OTP verification form */
               <form
-                onSubmit={handleVerifyOtp}
+                aria-busy={loading} onSubmit={handleVerifyOtp}
                 className="mt-8 space-y-5"
               >
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5">
+                <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-5">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
                       <ShieldCheck size={23} />
                     </div>
 
@@ -425,7 +426,7 @@ function Register() {
                     </div>
                   </div>
 
-                  <p className="mt-4 break-all text-sm font-semibold text-emerald-800">
+                  <p className="mt-4 break-all text-sm font-semibold text-blue-800">
                     {email}
                   </p>
                 </div>
@@ -438,7 +439,7 @@ function Register() {
                     Enter verification code
                   </label>
 
-                  <input
+                  <input disabled={loading}
                     id="otp"
                     type="text"
                     inputMode="numeric"
@@ -453,7 +454,7 @@ function Register() {
                     maxLength={6}
                     required
                     autoFocus
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-4 text-center text-2xl font-extrabold tracking-[0.6em] text-slate-900 outline-none transition placeholder:text-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-4 text-center text-2xl font-extrabold tracking-[0.6em] text-slate-900 outline-none transition placeholder:text-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                   />
 
                   <p className="mt-2 text-xs text-slate-400">
@@ -475,7 +476,7 @@ function Register() {
                 {success && (
                   <div
                     role="status"
-                    className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700"
+                    className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700"
                   >
                     {success}
                   </div>
@@ -484,7 +485,7 @@ function Register() {
                 <button
                   type="submit"
                   disabled={loading || otp.length !== 6}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 font-bold text-white  transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? "Verifying..." : "Verify OTP"}
                   {!loading && <ArrowRight size={19} />}
@@ -495,7 +496,7 @@ function Register() {
                     type="button"
                     onClick={handleResendOtp}
                     disabled={loading || resendCountdown > 0}
-                    className="inline-flex items-center gap-2 text-sm font-bold text-emerald-700 transition hover:text-emerald-800 disabled:cursor-not-allowed disabled:text-slate-400"
+                    className="inline-flex items-center gap-2 text-sm font-bold text-blue-700 transition hover:text-blue-800 disabled:cursor-not-allowed disabled:text-slate-400"
                   >
                     <RefreshCw size={15} />
 
@@ -519,7 +520,7 @@ function Register() {
 
               /* Registration details form */
               <form
-                onSubmit={handleSendOtp}
+                aria-busy={loading} onSubmit={handleSendOtp}
                 className="mt-7 space-y-4"
               >
                 {/* Full name */}
@@ -531,10 +532,10 @@ function Register() {
                     Full name
                   </label>
 
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
                     <User size={19} className="text-slate-400" />
 
-                    <input
+                    <input disabled={loading}
                       id="name"
                       type="text"
                       value={name}
@@ -558,10 +559,10 @@ function Register() {
                     Email address
                   </label>
 
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
                     <Mail size={19} className="text-slate-400" />
 
-                    <input
+                    <input disabled={loading}
                       id="email"
                       type="email"
                       value={email}
@@ -583,14 +584,14 @@ function Register() {
                     Phone number
                   </label>
 
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
                     <Phone size={19} className="text-slate-400" />
 
                     <span className="border-r border-slate-200 pr-3 text-sm text-slate-500">
                       +91
                     </span>
 
-                    <input
+                    <input disabled={loading}
                       id="phone"
                       type="tel"
                       inputMode="numeric"
@@ -618,11 +619,11 @@ function Register() {
                     I want to join as
                   </label>
 
-                  <select
+                  <select disabled={loading}
                     id="role"
                     value={role}
                     onChange={(event) => setRole(event.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                   >
                     <option value="CUSTOMER">
                       Customer — Book services
@@ -643,10 +644,10 @@ function Register() {
                     Password
                   </label>
 
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
                     <LockKeyhole size={19} className="text-slate-400" />
 
-                    <input
+                    <input disabled={loading}
                       id="password"
                       type={showPassword ? "text" : "password"}
                       value={password}
@@ -688,10 +689,10 @@ function Register() {
                     Confirm password
                   </label>
 
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
                     <LockKeyhole size={19} className="text-slate-400" />
 
-                    <input
+                    <input disabled={loading}
                       id="confirmPassword"
                       type={showConfirmPassword ? "text" : "password"}
                       value={confirmPassword}
@@ -739,7 +740,7 @@ function Register() {
                 {success && (
                   <div
                     role="status"
-                    className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700"
+                    className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700"
                   >
                     {success}
                   </div>
@@ -749,7 +750,7 @@ function Register() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 font-bold text-white  transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? "Sending OTP..." : "Continue with email verification"}
                   {!loading && <ArrowRight size={19} />}
@@ -763,7 +764,7 @@ function Register() {
 
                 <Link
                   to="/login"
-                  className="font-bold text-emerald-700 hover:text-emerald-800"
+                  className="font-bold text-blue-700 hover:text-blue-800"
                 >
                   Sign in
                 </Link>
