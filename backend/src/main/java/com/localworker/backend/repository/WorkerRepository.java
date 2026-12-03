@@ -45,8 +45,7 @@ public interface WorkerRepository extends JpaRepository<Worker, Long> {
             Pageable pageable
     );
 
-    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT w FROM Worker w WHERE w.id = :id")
+    @Query(value = "SELECT * FROM workers WHERE id = :id FOR UPDATE", nativeQuery = true)
     Optional<Worker> findForApprovalOrBooking(@Param("id") Long id);
 
     Optional<Worker> findByUser_Email(String email);

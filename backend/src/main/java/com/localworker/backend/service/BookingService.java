@@ -359,7 +359,7 @@ public class BookingService {
 
     private void ensureSlot(Long workerId, LocalDateTime time, Long excludeId) {
         var conflicts = bookingRepository.findConflicts(workerId,
-            List.of(BookingStatus.PENDING, BookingStatus.ACCEPTED, BookingStatus.IN_PROGRESS),
+            List.of(BookingStatus.PENDING.name(), BookingStatus.ACCEPTED.name(), BookingStatus.IN_PROGRESS.name()),
             time.minusMinutes(BookingSchedulePolicy.SLOT_MINUTES), time.plusMinutes(BookingSchedulePolicy.SLOT_MINUTES));
         if (conflicts.stream().anyMatch(b -> !b.getId().equals(excludeId)))
             throw new IllegalStateException("This worker already has a booking within this one-hour appointment window. Choose another time.");
