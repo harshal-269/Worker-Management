@@ -1,0 +1,47 @@
+diff --git a/backend/src/main/java/com/localworker/backend/service/WorkerService.java b/backend/src/main/java/com/localworker/backend/service/WorkerService.java
+index 851850c..5d55066 100644
+--- a/backend/src/main/java/com/localworker/backend/service/WorkerService.java
++++ b/backend/src/main/java/com/localworker/backend/service/WorkerService.java
+@@ -6,6 +6,8 @@ import com.localworker.backend.model.Service;
+ import com.localworker.backend.model.Worker;
+ import com.localworker.backend.repository.ServiceRepository;
+ import com.localworker.backend.repository.WorkerRepository;
++import com.localworker.backend.repository.WorkerServiceOfferingRepository;
++import com.localworker.backend.model.WorkerServiceOffering;
+ 
+ import org.springframework.data.domain.Page;
+ import org.springframework.data.domain.PageRequest;
+@@ -23,13 +25,16 @@ public class WorkerService {
+ 
+     private final WorkerRepository workerRepository;
+     private final ServiceRepository serviceRepository;
++    private final WorkerServiceOfferingRepository offeringRepository;
+ 
+     public WorkerService(
+             WorkerRepository workerRepository,
+-            ServiceRepository serviceRepository) {
++            ServiceRepository serviceRepository,
++            WorkerServiceOfferingRepository offeringRepository) {
+ 
+         this.workerRepository = workerRepository;
+         this.serviceRepository = serviceRepository;
++        this.offeringRepository = offeringRepository;
+     }
+ 
+     public Worker createWorker(Worker worker) {
+@@ -303,8 +308,13 @@ public class WorkerService {
+             imageUrl = "/api/images/" + worker.getProfileImage();
+         }
+ 
+-        List<ServiceResponseDTO> services = worker.getServices()
++        // Customer-facing services must come from the worker's active offerings.
++        // The offerings table is the source of truth for services added through
++        // the worker dashboard.
++        List<ServiceResponseDTO> services = offeringRepository
++                .findByWorker_IdAndActiveTrue(worker.getId())
+                 .stream()
++                .map(WorkerServiceOffering::getService)
+                 .map(service -> new ServiceResponseDTO(
+                         service.getId(),
+                         service.getName(),
+mvnw.cmd test

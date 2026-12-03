@@ -1,4 +1,3 @@
-
 import axios, {
   type InternalAxiosRequestConfig,
 } from "axios";
@@ -14,10 +13,12 @@ type RetryableRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
 };
 
+// API configuration
 const baseURL =
   import.meta.env.VITE_API_BASE_URL ||
   "http://localhost:8080/api";
 
+// Create Axios instance
 const api = axios.create({
   baseURL,
   headers: {
@@ -26,18 +27,76 @@ const api = axios.create({
   withCredentials: true,
 });
 
-// Attach the current access token to every API request.
+// Prevent multiple simultaneous refresh requests
+let refreshPromise: Promise<string> | null = null;
+
+// Clear expired session
+function clearSession(): void {
+  sessionStorage.removeItem("token");
+  sessionStorage.removeItem("role");
+  sessionStorage.removeItem("email");
+  sessionStorage.removeItem("name");
+}
+
+// Refresh access token
+function refreshAccessToken(): Promise<string> {
+  if (refreshPromise) {
+    return refreshPromise;
+  }
+
+  refreshPromise = axios
+    .post<AuthResponse>(
+      `${baseURL}/auth/refresh`,
+      {},
+      {
+        withCredentials: true,
+      },
+    )
+    .then(({ data }) => {
+      if (!data.token) {
+        throw new Error(
+          "Refresh response did not contain an access token.",
+        );
+      }
+
+      sessionStorage.setItem("token", data.token);
+
+      if (data.role) {
+        sessionStorage.setItem("role", data.role);
+      }
+
+      if (data.email) {
+        sessionStorage.setItem("email", data.email);
+      }
+
+      if (data.name) {
+        sessionStorage.setItem("name", data.name);
+      }
+
+      return data.token;
+    })
+    .finally(() => {
+      refreshPromise = null;
+    });
+
+  return refreshPromise;
+}
+
+// Request interceptor
 api.interceptors.request.use(
   (config) => {
     const token = sessionStorage.getItem("token");
 
     if (token) {
-      config.headers.set("Authorization", `Bearer ${token}`);
+      config.headers.set(
+        "Authorization",
+        `Bearer ${token}`,
+      );
     } else {
       config.headers.delete("Authorization");
     }
 
-    // Let the browser set the multipart boundary.
+    // Support image and document uploads
     if (
       typeof FormData !== "undefined" &&
       config.data instanceof FormData
@@ -50,7 +109,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-// Refresh the access token automatically when it expires.
+// Response interceptor
 api.interceptors.response.use(
   (response) => response,
 
@@ -58,61 +117,73 @@ api.interceptors.response.use(
     const originalRequest =
       error.config as RetryableRequestConfig | undefined;
 
+    if (!originalRequest || originalRequest._retry) {
+      return Promise.reject(error);
+    }
+
+    const status = error.response?.status;
+    const url = originalRequest.url ?? "";
+
+    // Do not refresh authentication endpoints
     if (
-      error.response?.status !== 401 ||
-      !originalRequest ||
-      originalRequest._retry ||
-      originalRequest.url?.includes("/auth/login") ||
-      originalRequest.url?.includes("/auth/refresh") ||
-      originalRequest.url?.includes("/auth/logout")
+      status !== 401 ||
+      url.includes("/auth/login") ||
+      url.includes("/auth/refresh") ||
+      url.includes("/auth/logout") ||
+      url.includes("/auth/register")
     ) {
       return Promise.reject(error);
     }
 
     originalRequest._retry = true;
 
-    try {
-      const response = await axios.post<AuthResponse>(
-        `${baseURL}/auth/refresh`,
-        {},
-        {
-          withCredentials: true,
-        },
+    const currentToken =
+      sessionStorage.getItem("token");
+
+    const previousAuthorization =
+      originalRequest.headers.get("Authorization");
+
+    // Reuse token if another request already refreshed it
+    if (
+      currentToken &&
+      previousAuthorization &&
+      previousAuthorization !== `Bearer ${currentToken}`
+    ) {
+      originalRequest.headers.set(
+        "Authorization",
+        `Bearer ${currentToken}`,
       );
 
-      const newToken = response.data.token;
+      return api(originalRequest);
+    }
 
-      if (!newToken) {
-        throw new Error("Refresh response did not contain an access token.");
-      }
+    try {
+      const newToken = await refreshAccessToken();
 
-      sessionStorage.setItem("token", newToken);
-
-      if (response.data.role) {
-        sessionStorage.setItem("role", response.data.role);
-      }
-
-      if (response.data.email) {
-        sessionStorage.setItem("email", response.data.email);
-      }
-
-      if (response.data.name) {
-        sessionStorage.setItem("name", response.data.name);
-      }
-
-      // Retry the original request with the new token.
       originalRequest.headers.set(
         "Authorization",
         `Bearer ${newToken}`,
       );
 
+      // Retry the failed request
       return api(originalRequest);
     } catch (refreshError) {
-      // Refresh failed: the session is no longer valid.
-      sessionStorage.removeItem("token");
-      sessionStorage.removeItem("role");
-      sessionStorage.removeItem("email");
-      sessionStorage.removeItem("name");
+      if (axios.isAxiosError(refreshError)) {
+        const refreshStatus =
+          refreshError.response?.status;
+
+        if (
+          refreshStatus === 400 ||
+          refreshStatus === 401 ||
+          refreshStatus === 403
+        ) {
+          clearSession();
+
+          if (window.location.pathname !== "/login") {
+            window.location.replace("/login");
+          }
+        }
+      }
 
       return Promise.reject(refreshError);
     }

@@ -1,6 +1,9 @@
+
 import { Skeleton } from "./components/ui/Primitives";
-import { ThemeProvider, ThemeToggle } from "./components/theme/ThemeProvider";
-import { useLocation } from "react-router-dom";
+import {
+  ThemeProvider,
+  ThemeToggle,
+} from "./components/theme/ThemeProvider";
 
 import {
   lazy,
@@ -15,16 +18,20 @@ import {
   Routes,
   Route,
   Link,
+  useLocation,
 } from "react-router-dom";
 
 import api from "./api/axios";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 // ================================
 // LAZY-LOADED PUBLIC PAGES
 // ================================
 
 const Home = lazy(() => import("./pages/Home"));
+
 const Login = lazy(() => import("./pages/Login"));
+
 const Register = lazy(() => import("./pages/Register"));
 
 const ForgotPassword = lazy(
@@ -75,7 +82,11 @@ function PageLoader({
 }: {
   message?: string;
 }) {
-  return <div className="lw-ui-page-loading"><Skeleton message={message}/></div>;
+  return (
+    <div className="lw-ui-page-loading">
+      <Skeleton message={message} />
+    </div>
+  );
 }
 
 // ================================
@@ -103,7 +114,7 @@ function AuthInitializer({
         try {
           const response = await api.post<RefreshResponse>(
             "/auth/refresh",
-            {},
+            {}
           );
 
           const data = response.data;
@@ -188,75 +199,123 @@ function NotFound() {
 }
 
 // ================================
-// APPLICATION ROUTES
+// PUBLIC THEME TOGGLE
 // ================================
 
 function PublicThemeToggle() {
   const { pathname } = useLocation();
-  return pathname === "/" || /^(\/customer\/dashboard|\/worker\/dashboard|\/admin\/dashboard)/.test(pathname) ? null : <ThemeToggle floating />;
+
+  const isDashboard =
+    /^(\/customer\/dashboard|\/worker\/dashboard|\/admin\/dashboard)/.test(
+      pathname
+    );
+
+  return pathname === "/" || isDashboard
+    ? null
+    : <ThemeToggle floating />;
 }
+
+// ================================
+// APPLICATION ROUTES
+// ================================
 
 function App() {
   return (
     <ThemeProvider>
-    <BrowserRouter>
-      <PublicThemeToggle />
-      <AuthInitializer>
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            {/* Public routes */}
+      <BrowserRouter>
+        <PublicThemeToggle />
 
-            <Route path="/" element={<Home />} />
+        <AuthInitializer>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
 
-            <Route path="/login" element={<Login />} />
+              {/* =========================
+                  PUBLIC ROUTES
+              ========================= */}
 
-            <Route path="/register" element={<Register />} />
+              <Route path="/" element={<Home />} />
 
-            <Route
-              path="/forgot-password"
-              element={<ForgotPassword />}
-            />
+              <Route
+                path="/login"
+                element={<Login />}
+              />
 
-            {/* Google OAuth routes */}
+              <Route
+                path="/register"
+                element={<Register />}
+              />
 
-            <Route
-              path="/oauth2/callback"
-              element={<OAuthCallback />}
-            />
+              <Route
+                path="/forgot-password"
+                element={<ForgotPassword />}
+              />
 
-            <Route
-              path="/select-role"
-              element={<SelectRole />}
-            />
+              {/* =========================
+                  GOOGLE OAUTH ROUTES
+              ========================= */}
 
-            {/* Customer dashboard */}
+              <Route
+                path="/oauth2/callback"
+                element={<OAuthCallback />}
+              />
 
-            <Route
-              path="/customer/dashboard/*"
-              element={<CustomerDashboard />}
-            />
+              <Route
+                path="/select-role"
+                element={<SelectRole />}
+              />
 
-            {/* Worker dashboard */}
+              {/* =========================
+                  PROTECTED CUSTOMER ROUTE
+              ========================= */}
 
-            <Route
-              path="/worker/dashboard/*"
-              element={<WorkerDashboard />}
-            />
+              <Route
+                path="/customer/dashboard/*"
+                element={
+                  <ProtectedRoute allowedRole="CUSTOMER">
+                    <CustomerDashboard />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Admin dashboard */}
+              {/* =========================
+                  PROTECTED WORKER ROUTE
+              ========================= */}
 
-            <Route
-              path="/admin/dashboard"
-              element={<AdminDashboard />}
-            />
+              <Route
+                path="/worker/dashboard/*"
+                element={
+                  <ProtectedRoute allowedRole="WORKER">
+                    <WorkerDashboard />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Fallback route */}
+              {/* =========================
+                  PROTECTED ADMIN ROUTE
+              ========================= */}
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
-      </AuthInitializer>
-    </BrowserRouter>
+              <Route
+                path="/admin/dashboard"
+                element={
+                  <ProtectedRoute allowedRole="ADMIN">
+                    <AdminDashboard />
+                  </ProtectedRoute>
+                }
+              />
+
+              {/* =========================
+                  FALLBACK ROUTE
+              ========================= */}
+
+              <Route
+                path="*"
+                element={<NotFound />}
+              />
+
+            </Routes>
+          </Suspense>
+        </AuthInitializer>
+      </BrowserRouter>
     </ThemeProvider>
   );
 }
