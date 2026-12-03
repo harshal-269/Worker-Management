@@ -112,6 +112,12 @@ public class BookingController {
         return bookingService.completeBooking(id);
     }
 
+    @PutMapping("/{id}/reschedule")
+    public BookingResponse rescheduleBooking(@PathVariable Long id,
+            @Valid @RequestBody com.localworker.backend.dto.BookingRescheduleRequest request) {
+        return bookingService.rescheduleBooking(id, request.scheduledAt());
+    }
+
     // CUSTOMER: Cancel booking
     @PutMapping("/{id}/cancel")
     public BookingResponse cancelBooking(

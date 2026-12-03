@@ -1,10 +1,13 @@
+import AdminServices from "./AdminServices";
+import api from "../api/axios";
 import BrandMark from "../components/BrandMark";
 import { ThemeToggle } from "../components/theme/ThemeProvider";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   LayoutDashboard,
+  Wrench,
   Users,
   BriefcaseBusiness,
   ClipboardList,
@@ -12,18 +15,15 @@ import {
   Menu,
   X,
   LogOut,
-  Bell,
   TrendingUp,
   IndianRupee,
   CheckCircle2,
   MapPin,
   ShieldCheck,
-  Ban,
-  Check,
   Star,
 } from "lucide-react";
 
-type WorkerStatus = "Approved" | "Pending" | "Suspended";
+type WorkerStatus = "Available" | "Unavailable";
 
 interface Worker {
   id: number;
@@ -31,8 +31,9 @@ interface Worker {
   email: string;
   service: string;
   location: string;
-  rating: number;
+  rating: number | null;
   status: WorkerStatus;
+  approvalStatus: "PENDING" | "APPROVED" | "SUSPENDED";
 }
 
 interface Booking {
@@ -42,130 +43,25 @@ interface Booking {
   service: string;
   date: string;
   amount: number;
-  status: "Pending" | "Confirmed" | "Completed" | "Cancelled";
+  status: string;
 }
 
-const initialWorkers: Worker[] = [
-  {
-    id: 1,
-    name: "Rahul Sharma",
-    email: "rahul@example.com",
-    service: "Plumbing",
-    location: "Sangamner",
-    rating: 4.8,
-    status: "Approved",
-  },
-  {
-    id: 2,
-    name: "Amit Patil",
-    email: "amit@example.com",
-    service: "Electrical Repairs",
-    location: "Sangamner",
-    rating: 4.7,
-    status: "Pending",
-  },
-  {
-    id: 3,
-    name: "Sneha Deshmukh",
-    email: "sneha@example.com",
-    service: "Home Cleaning",
-    location: "Nashik",
-    rating: 4.9,
-    status: "Approved",
-  },
-  {
-    id: 4,
-    name: "Vijay Jadhav",
-    email: "vijay@example.com",
-    service: "Carpentry",
-    location: "Pune",
-    rating: 4.5,
-    status: "Suspended",
-  },
-];
-
-const initialBookings: Booking[] = [
-  {
-    id: 1001,
-    customer: "Priya Shinde",
-    worker: "Rahul Sharma",
-    service: "Tap Repair",
-    date: "18 Oct 2026",
-    amount: 500,
-    status: "Confirmed",
-  },
-  {
-    id: 1002,
-    customer: "Amit Patil",
-    worker: "Sneha Deshmukh",
-    service: "Home Cleaning",
-    date: "18 Oct 2026",
-    amount: 900,
-    status: "Pending",
-  },
-  {
-    id: 1003,
-    customer: "Neha More",
-    worker: "Rahul Sharma",
-    service: "Pipe Installation",
-    date: "17 Oct 2026",
-    amount: 1200,
-    status: "Completed",
-  },
-  {
-    id: 1004,
-    customer: "Rohit Pawar",
-    worker: "Vijay Jadhav",
-    service: "Carpentry",
-    date: "16 Oct 2026",
-    amount: 700,
-    status: "Cancelled",
-  },
-];
-
-const customers = [
-  {
-    id: 1,
-    name: "Priya Shinde",
-    email: "priya@example.com",
-    location: "Sangamner",
-    bookings: 4,
-  },
-  {
-    id: 2,
-    name: "Neha More",
-    email: "neha@example.com",
-    location: "Nashik",
-    bookings: 7,
-  },
-  {
-    id: 3,
-    name: "Rohit Pawar",
-    email: "rohit@example.com",
-    location: "Pune",
-    bookings: 2,
-  },
-  {
-    id: 4,
-    name: "Amit Patil",
-    email: "amit@example.com",
-    location: "Sangamner",
-    bookings: 3,
-  },
-];
+interface Customer { id: number; name: string; email: string; location: string; bookings: number; }
+interface Overview { customers: Customer[]; workers: Worker[]; bookings: Booking[]; }
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard, id: "overview" },
   { label: "Customers", icon: Users, id: "customers" },
   { label: "Workers", icon: BriefcaseBusiness, id: "workers" },
+  { label: "Services", icon: Wrench, id: "services" },
   { label: "Bookings", icon: ClipboardList, id: "bookings" },
 ];
 
 function AdminDashboard() {
   const [activeSection, setActiveSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [workerList, setWorkerList] = useState(initialWorkers);
-  const [bookingList, setBookingList] = useState(initialBookings);
+  const [workerList, setWorkerList] = useState<Worker[]>([]);
+  const [bookingList, setBookingList] = useState<Booking[]>([]);
   const [workerSearch, setWorkerSearch] = useState("");
   const [customerSearch, setCustomerSearch] = useState("");
   const [bookingSearch, setBookingSearch] = useState("");
@@ -177,35 +73,39 @@ function AdminDashboard() {
     window.scrollTo({ top: 0 });
   };
 
-  const updateWorkerStatus = (
-    workerId: number,
-    status: WorkerStatus,
-  ) => {
-    setWorkerList((current) =>
-      current.map((worker) =>
-        worker.id === workerId ? { ...worker, status } : worker,
-      ),
-    );
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true); setError("");
+    api.get<Overview>("/admin/overview").then(({data}) => {
+      if (cancelled) return;
+      setCustomers(data.customers); setWorkerList(data.workers); setBookingList(data.bookings);
+    }).catch(() => { if (!cancelled) setError("Unable to load admin records. Check your connection and permissions."); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [reload]);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const changeApproval = async (worker: Worker, status: Worker["approvalStatus"]) => {
+    if (!window.confirm(`Change ${worker.name}'s approval status to ${status}?`)) return;
+    setActionBusy(true); setActionError("");
+    try { await api.put(`/admin/workers/${worker.id}/approval`, {status}); setReload(v => v + 1); }
+    catch { setActionError("Unable to change worker approval. Please try again."); }
+    finally { setActionBusy(false); }
   };
-
-  const updateBookingStatus = (
-    bookingId: number,
-    status: Booking["status"],
-  ) => {
-    setBookingList((current) =>
-      current.map((booking) =>
-        booking.id === bookingId ? { ...booking, status } : booking,
-      ),
-    );
+  const cancelBooking = async (booking: Booking) => {
+    const reason = window.prompt("Reason for administrative cancellation:");
+    if (reason === null) return;
+    if (!reason.trim() || reason.trim().length > 1000) { setActionError("Enter a reason of 1–1000 characters."); return; }
+    setActionBusy(true); setActionError("");
+    try { await api.put(`/bookings/${booking.id}/cancel`, {reason: reason.trim()}); setReload(v => v + 1); }
+    catch { setActionError("Cancellation failed. The booking may no longer be eligible."); }
+    finally { setActionBusy(false); }
   };
-
-  const approvedWorkers = workerList.filter(
-    (worker) => worker.status === "Approved",
-  ).length;
-
-  const pendingWorkers = workerList.filter(
-    (worker) => worker.status === "Pending",
-  ).length;
+  const approvedWorkers = workerList.filter(w => w.status === "Available" && w.approvalStatus === "APPROVED").length;
 
   const completedBookings = bookingList.filter(
     (booking) => booking.status === "Completed",
@@ -249,15 +149,17 @@ function AdminDashboard() {
 
   const statusStyle = (status: string) => {
     switch (status) {
-      case "Approved":
+      case "Available":
       case "Completed":
         return "bg-emerald-50 text-emerald-700";
       case "Pending":
         return "bg-amber-50 text-amber-700";
-      case "Suspended":
+      case "Unavailable":
+      case "Rejected":
       case "Cancelled":
         return "bg-red-50 text-red-700";
-      case "Confirmed":
+      case "Accepted":
+      case "In progress":
         return "bg-blue-50 text-blue-700";
       default:
         return "bg-gray-100 text-gray-700";
@@ -366,23 +268,15 @@ function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-4"><ThemeToggle/>
-            <button
-              aria-label="Notifications"
-              className="relative rounded-xl border border-gray-200 p-2.5 text-gray-600 hover:bg-gray-50"
-            >
-              <Bell size={19} />
-              {pendingWorkers > 0 && (
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500" />
-              )}
-            </button>
-
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-700">
               AD
             </div>
           </div>
         </header>
 
-        <div className="mx-auto max-w-7xl space-y-8 p-4 sm:p-6 lg:p-10"><p className="studio-demo">Demo data · Changes are local to this session.</p>
+        <div className="mx-auto max-w-7xl space-y-8 p-4 sm:p-6 lg:p-10"><div className="flex flex-wrap items-center justify-between gap-3"><p role="status">{loading ? "Loading records…" : error || "Live database records"}</p><button className="rounded-lg border px-4 py-2" disabled={loading} onClick={() => setReload(v => v + 1)}>Refresh</button></div>
+          {actionError && <p role="alert" className="text-sm text-red-600">{actionError}</p>}
+          <div hidden={loading || Boolean(error)}>
           <section id="overview" hidden={activeSection !== "overview"} className="scroll-mt-28">
             <div>
               <p className="text-sm font-semibold text-emerald-700">
@@ -403,14 +297,14 @@ function AdminDashboard() {
                 {
                   title: "Total Customers",
                   value: customers.length,
-                  detail: "Sample customer records",
+                  detail: "Registered customer accounts",
                   icon: Users,
                   color: "bg-blue-50 text-blue-600",
                 },
                 {
-                  title: "Approved Workers",
+                  title: "Available Workers",
                   value: approvedWorkers,
-                  detail: `${pendingWorkers} awaiting approval`,
+                  detail: `${workerList.length} total worker profiles`,
                   icon: BriefcaseBusiness,
                   color: "bg-emerald-50 text-emerald-600",
                 },
@@ -424,7 +318,7 @@ function AdminDashboard() {
                 {
                   title: "Completed Job Value",
                   value: `₹${totalRevenue.toLocaleString("en-IN")}`,
-                  detail: "From demo completed bookings",
+                  detail: "Visiting charges plus approved extras; not payment revenue",
                   icon: IndianRupee,
                   color: "bg-amber-50 text-amber-600",
                 },
@@ -464,68 +358,10 @@ function AdminDashboard() {
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h3 className="text-lg font-bold text-gray-900">
-                      Worker Approvals
-                    </h3>
-                    <p className="mt-1 text-sm text-gray-500">
-                      Review workers awaiting approval.
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={() => navigateToSection("workers")}
-                    className="whitespace-nowrap text-sm font-semibold text-emerald-700 hover:text-emerald-800"
-                  >
-                    View all
-                  </button>
-                </div>
-
-                <div className="mt-5 space-y-4">
-                  {workerList
-                    .filter((worker) => worker.status === "Pending")
-                    .map((worker) => (
-                      <div
-                        key={worker.id}
-                        className="flex flex-col justify-between gap-4 rounded-xl border border-gray-100 p-4 sm:flex-row sm:items-center"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-700">
-                            {worker.name
-                              .split(" ")
-                              .map((part) => part[0])
-                              .join("")}
-                          </div>
-
-                          <div>
-                            <p className="font-semibold text-gray-900">
-                              {worker.name}
-                            </p>
-                            <p className="mt-1 text-sm text-gray-500">
-                              {worker.service}
-                            </p>
-                            <p className="mt-1 text-xs text-gray-400">
-                              {worker.location}
-                            </p>
-                          </div>
-                        </div>
-
-                        <button
-                          onClick={() =>
-                            updateWorkerStatus(worker.id, "Approved")
-                          }
-                          className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-                        >
-                          <Check size={16} />
-                          Approve Worker
-                        </button>
-                      </div>
-                    ))}
-
-                  {pendingWorkers === 0 && (
-                    <p className="py-6 text-center text-sm text-gray-500">
-                      No workers are awaiting approval.
-                    </p>
-                  )}
-                </div>
+                      Worker directory
+                    </h3><p className="mt-1 text-sm text-gray-500">Review registered worker profiles and current availability.</p></div>
+                    <button onClick={() => navigateToSection("workers")} className="text-sm font-semibold text-emerald-700">View all</button></div>
+                    <p className="mt-5 text-sm text-gray-500">{workerList.length} registered worker profiles.</p>
               </div>
 
               <div className="rounded-2xl bg-blue-700 p-6 text-white shadow-none">
@@ -537,11 +373,10 @@ function AdminDashboard() {
                   Platform status
                 </p>
 
-                <h3 className="mt-2 text-2xl font-bold">Demo workspace</h3>
+                <h3 className="mt-2 text-2xl font-bold">Live overview</h3>
 
                 <p className="mt-3 text-sm leading-6 text-emerald-100">
-                  This dashboard is using sample data. Live platform metrics
-                  will be connected to the Spring Boot backend later.
+                  Records are loaded from the Spring Boot backend.
                 </p>
 
                 <div className="mt-6 flex items-center gap-2 border-t border-white/20 pt-5 text-sm">
@@ -670,7 +505,7 @@ function AdminDashboard() {
                 Service Professionals
               </h2>
               <p className="mt-1 text-sm text-gray-500">
-                Review worker profiles and manage approval status.
+                Review worker profiles and current availability.
               </p>
             </div>
 
@@ -749,7 +584,7 @@ function AdminDashboard() {
                               size={15}
                               className="fill-amber-400 text-amber-400"
                             />
-                            {worker.rating}
+                            {worker.rating == null ? "Not rated" : worker.rating.toFixed(1)}
                           </span>
                         </td>
 
@@ -761,57 +596,13 @@ function AdminDashboard() {
                           >
                             {worker.status}
                           </span>
+                          <p className="mt-2 text-xs font-semibold">{worker.approvalStatus}</p>
                         </td>
 
                         <td className="px-5 py-5">
-                          {worker.status === "Pending" && (
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() =>
-                                  updateWorkerStatus(worker.id, "Approved")
-                                }
-                                title="Approve worker"
-                                aria-label={`Approve ${worker.name}`}
-                                className="rounded-lg bg-emerald-50 p-2 text-emerald-700 hover:bg-emerald-100"
-                              >
-                                <Check size={16} />
-                              </button>
-
-                              <button
-                                onClick={() =>
-                                  updateWorkerStatus(worker.id, "Suspended")
-                                }
-                                title="Reject worker"
-                                aria-label={`Reject ${worker.name}`}
-                                className="rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100"
-                              >
-                                <X size={16} />
-                              </button>
-                            </div>
-                          )}
-
-                          {worker.status === "Approved" && (
-                            <button
-                              onClick={() =>
-                                updateWorkerStatus(worker.id, "Suspended")
-                              }
-                              className="flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100"
-                            >
-                              <Ban size={14} />
-                              Suspend
-                            </button>
-                          )}
-
-                          {worker.status === "Suspended" && (
-                            <button
-                              onClick={() =>
-                                updateWorkerStatus(worker.id, "Approved")
-                              }
-                              className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-                            >
-                              Reactivate
-                            </button>
-                          )}
+                          <button type="button" disabled={actionBusy || loading} className="rounded-lg border px-3 py-2 text-sm font-semibold" onClick={() => void changeApproval(worker, worker.approvalStatus === "APPROVED" ? "SUSPENDED" : "APPROVED")}>
+                            {worker.approvalStatus === "APPROVED" ? "Suspend" : worker.approvalStatus === "SUSPENDED" ? "Reactivate" : "Approve"}
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -832,9 +623,7 @@ function AdminDashboard() {
             </div>
 
             <p className="mt-3 text-xs text-gray-400">
-              Worker approval and suspension currently update local demo data
-              only. Real administrative permissions must be enforced by the
-              backend.
+              Availability is not an approval or suspension status. Administrative moderation is not implemented yet.
             </p>
           </section>
 
@@ -922,38 +711,7 @@ function AdminDashboard() {
                           </span>
                         </td>
                         <td className="px-5 py-5">
-                          {booking.status === "Pending" ? (
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() =>
-                                  updateBookingStatus(
-                                    booking.id,
-                                    "Confirmed",
-                                  )
-                                }
-                                title="Confirm booking"
-                                aria-label={`Confirm booking ${booking.id}`}
-                                className="rounded-lg bg-emerald-50 p-2 text-emerald-700 hover:bg-emerald-100"
-                              >
-                                <Check size={16} />
-                              </button>
-                              <button
-                                onClick={() =>
-                                  updateBookingStatus(
-                                    booking.id,
-                                    "Cancelled",
-                                  )
-                                }
-                                title="Cancel booking"
-                                aria-label={`Cancel booking ${booking.id}`}
-                                className="rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100"
-                              >
-                                <X size={16} />
-                              </button>
-                            </div>
-                          ) : (
-                            <span className="text-xs text-gray-400">—</span>
-                          )}
+                          {["Pending", "Accepted"].includes(booking.status) ? <button type="button" disabled={actionBusy || loading} className="rounded-lg border px-3 py-2 text-sm font-semibold text-red-600" onClick={() => void cancelBooking(booking)}>Cancel booking</button> : <span className="text-xs text-gray-400">Read only</span>}
                         </td>
                       </tr>
                     ))}
@@ -974,15 +732,16 @@ function AdminDashboard() {
             </div>
 
             <p className="mt-3 text-xs text-gray-400">
-              Booking management currently uses sample data and local state.
-              Live booking updates will be integrated with the backend later.
+              Booking records are live. Status changes remain in the existing booking workflow.
             </p>
           </section>
 
+          </div>
+          {activeSection === "services" && <AdminServices />}
           <footer className="border-t border-gray-200 py-6 text-center text-sm text-gray-500">
             © 2026 LocalWorker. Administration Dashboard.
             <p className="mt-2 text-xs text-gray-400">
-              All displayed records are demonstration data.
+              Records reflect the last successful refresh.
             </p>
           </footer>
         </div>

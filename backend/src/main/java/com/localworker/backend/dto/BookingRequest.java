@@ -1,6 +1,7 @@
 package com.localworker.backend.dto;
 
-import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -12,19 +13,22 @@ public class BookingRequest {
     // No customerId is accepted from the frontend.
 
     @NotNull(message = "Worker ID is required")
+    @Positive
     private Long workerId;
 
     @NotNull(message = "Service ID is required")
+    @Positive
     private Long serviceId;
 
     @NotNull(message = "Scheduled date and time is required")
-    @Future(message = "Scheduled time must be in the future")
     private LocalDateTime scheduledAt;
 
     @NotBlank(message = "Address is required")
+    @Size(max = 255)
     private String address;
 
     @NotBlank(message = "Problem description is required")
+    @Size(max = 255)
     private String problemDescription;
 
     public BookingRequest() {

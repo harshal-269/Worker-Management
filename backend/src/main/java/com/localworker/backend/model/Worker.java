@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(name = "workers")
 public class Worker {
 
@@ -23,6 +24,18 @@ public class Worker {
     private String description;
 
     private boolean available;
+
+    // Null denotes a legacy worker created before approval was introduced.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "approval_status")
+    private WorkerApprovalStatus approvalStatus = WorkerApprovalStatus.PENDING;
+
+    public WorkerApprovalStatus getApprovalStatus() {
+        return approvalStatus == null ? WorkerApprovalStatus.APPROVED : approvalStatus;
+    }
+    public void setApprovalStatus(WorkerApprovalStatus status) { this.approvalStatus = status; }
+    public boolean isApproved() { return getApprovalStatus() == WorkerApprovalStatus.APPROVED; }
+
 
     @OneToOne
     @JoinColumn(name = "user_id", nullable = false, unique = true)

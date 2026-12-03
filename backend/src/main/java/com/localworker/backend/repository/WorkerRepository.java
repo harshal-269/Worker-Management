@@ -14,30 +14,40 @@ public interface WorkerRepository extends JpaRepository<Worker, Long> {
     @Query("""
             SELECT w FROM Worker w
             JOIN w.user u
-            WHERE LOWER(u.name) LIKE LOWER(CONCAT('%', :name, '%'))
+            WHERE (w.approvalStatus IS NULL OR w.approvalStatus = com.localworker.backend.model.WorkerApprovalStatus.APPROVED) AND LOWER(u.name) LIKE LOWER(CONCAT('%', :name, '%'))
             """)
     Page<Worker> searchByName(
             @Param("name") String name,
             Pageable pageable
     );
 
+    @Query("SELECT w FROM Worker w WHERE w.approvalStatus IS NULL OR w.approvalStatus = com.localworker.backend.model.WorkerApprovalStatus.APPROVED")
+    java.util.List<Worker> findDiscoverable();
+
     // Filter workers by location
+    @Query("SELECT w FROM Worker w WHERE (w.approvalStatus IS NULL OR w.approvalStatus = com.localworker.backend.model.WorkerApprovalStatus.APPROVED) AND LOWER(w.location) LIKE LOWER(CONCAT('%', :location, '%'))")
     Page<Worker> findByLocationContainingIgnoreCase(
-            String location,
+            @Param("location") String location,
             Pageable pageable
     );
 
     // Filter workers by minimum experience
+    @Query("SELECT w FROM Worker w WHERE (w.approvalStatus IS NULL OR w.approvalStatus = com.localworker.backend.model.WorkerApprovalStatus.APPROVED) AND w.experience >= :experience")
     Page<Worker> findByExperienceGreaterThanEqual(
-            int experience,
+            @Param("experience") int experience,
             Pageable pageable
     );
 
     // Filter workers by availability
+    @Query("SELECT w FROM Worker w WHERE (w.approvalStatus IS NULL OR w.approvalStatus = com.localworker.backend.model.WorkerApprovalStatus.APPROVED) AND w.available = :available")
     Page<Worker> findByAvailable(
-            boolean available,
+            @Param("available") boolean available,
             Pageable pageable
     );
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT w FROM Worker w WHERE w.id = :id")
+    Optional<Worker> findForApprovalOrBooking(@Param("id") Long id);
 
     Optional<Worker> findByUser_Email(String email);
 }

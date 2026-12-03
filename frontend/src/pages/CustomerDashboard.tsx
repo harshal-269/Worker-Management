@@ -158,10 +158,29 @@ function CustomerDashboard() {
   const [bookingSortOrder, setBookingSortOrder] = useState("NEWEST");
   const [bookingGroup, setBookingGroup] = useState("ALL");
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [rescheduleTime, setRescheduleTime] = useState("");
+  const [rescheduleBusy, setRescheduleBusy] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState("");
   const [bookingDetailsLoading, setBookingDetailsLoading] = useState(false);
   const [bookingDetailsError, setBookingDetailsError] = useState("");
 
+  const submitReschedule = async () => {
+    if (!selectedBooking || !rescheduleTime || rescheduleBusy) return;
+    const id = selectedBooking.id;
+    setRescheduleBusy(true);
+    setRescheduleError("");
+    try {
+      const { data } = await customerApi.rescheduleBooking(id, rescheduleTime);
+      setBookings(current => current.map(b => b.id === id ? data : b));
+      setSelectedBooking(current => current?.id === id ? data : current);
+      setRescheduleTime("");
+    } catch (error: any) {
+      setRescheduleError(error?.response?.data?.message || "Unable to reschedule. Choose another future time.");
+    } finally { setRescheduleBusy(false); }
+  };
   const openBookingDetails = async (bookingId: number) => {
+    setRescheduleTime("");
+    setRescheduleError("");
     setBookingDetailsLoading(true);
     setBookingDetailsError("");
     setSelectedBooking(null);
@@ -767,7 +786,8 @@ function CustomerDashboard() {
 
                   <div>
                     <label htmlFor="booking-scheduled-at" className="mb-2 block text-sm font-semibold text-slate-700">Date and time</label>
-                    <input id="booking-scheduled-at" type="datetime-local" required min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)} value={bookingForm.scheduledAt} onChange={(event) => setBookingForm((current) => ({ ...current, scheduledAt: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                    <p id="booking-slot-note" className="text-xs text-slate-500">India time (IST); one-hour appointment window.</p>
+                    <input id="booking-scheduled-at" type="datetime-local" required min={new Date(Date.now() + 330 * 60000).toISOString().slice(0, 16)} aria-describedby="booking-slot-note" value={bookingForm.scheduledAt} onChange={(event) => setBookingForm((current) => ({ ...current, scheduledAt: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
                   </div>
 
                   <div>
@@ -813,6 +833,14 @@ function CustomerDashboard() {
                       <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusStyles[selectedBooking.status] || statusStyles.PENDING}`}>{formatStatus(selectedBooking.status)}</span>
                     </div>
                     <BookingStatusTimeline status={selectedBooking.status} />
+                    {selectedBooking.status === "PENDING" && <section className="mt-4 rounded-xl border border-slate-200 p-4 space-y-3">
+                      <h3 className="font-semibold">Reschedule appointment</h3>
+                      <p className="text-sm text-slate-500">Choose a new time in IST. Each appointment reserves one hour.</p>
+                      <label htmlFor="reschedule-time" className="block text-sm">New appointment time</label>
+                      <input id="reschedule-time" type="datetime-local" value={rescheduleTime} onChange={e => setRescheduleTime(e.target.value)} className="w-full rounded-xl border border-slate-200 p-3" />
+                      {rescheduleError && <p role="alert" className="text-sm text-red-600">{rescheduleError}</p>}
+                      <button type="button" disabled={!rescheduleTime || rescheduleBusy} onClick={() => void submitReschedule()} className="rounded-xl bg-emerald-600 px-4 py-2 text-white disabled:opacity-50">{rescheduleBusy ? "Saving…" : "Save new time"}</button>
+                    </section>}
                     {(selectedBooking.status === "CANCELLED" || selectedBooking.status === "REJECTED") && (
                       <div className="mt-5 rounded-2xl border border-red-100 bg-red-50 p-4">
                         <h3 className="font-bold text-red-900">

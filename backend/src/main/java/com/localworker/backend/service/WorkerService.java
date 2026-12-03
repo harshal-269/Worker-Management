@@ -38,12 +38,13 @@ public class WorkerService {
     }
 
     public Worker createWorker(Worker worker) {
+        worker.setApprovalStatus(com.localworker.backend.model.WorkerApprovalStatus.PENDING);
         return workerRepository.save(worker);
     }
 
     @Transactional(readOnly = true)
     public List<WorkerResponseDTO> getAllWorkers() {
-        return workerRepository.findAll()
+        return workerRepository.findDiscoverable()
                 .stream()
                 .map(this::convertToDTO)
                 .toList();
@@ -56,6 +57,7 @@ public class WorkerService {
                 .orElseThrow(() ->
                         new RuntimeException("Worker not found"));
 
+        if (!worker.isApproved()) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Worker not available");
         return convertToDTO(worker);
     }
 

@@ -52,7 +52,7 @@ public class BookingChargeService {
             Long bookingId,
             BookingChargeRequest request) {
 
-        Booking booking = getBooking(bookingId);
+        Booking booking = getLockedBooking(bookingId);
 
         authorizeAssignedWorker(booking);
         validateEditableBill(booking);
@@ -81,7 +81,7 @@ public class BookingChargeService {
             Long chargeId,
             BookingChargeRequest request) {
 
-        Booking booking = getBooking(bookingId);
+        Booking booking = getLockedBooking(bookingId);
 
         authorizeAssignedWorker(booking);
         validateEditableBill(booking);
@@ -109,7 +109,7 @@ public class BookingChargeService {
             Long bookingId,
             Long chargeId) {
 
-        Booking booking = getBooking(bookingId);
+        Booking booking = getLockedBooking(bookingId);
 
         authorizeAssignedWorker(booking);
         validateEditableBill(booking);
@@ -147,7 +147,7 @@ public class BookingChargeService {
     @Transactional
     public BookingBillResponse submitBill(Long bookingId) {
 
-        Booking booking = getBooking(bookingId);
+        Booking booking = getLockedBooking(bookingId);
 
         authorizeAssignedWorker(booking);
 
@@ -196,7 +196,7 @@ public class BookingChargeService {
     @Transactional
     public BookingBillResponse approveBill(Long bookingId) {
 
-        Booking booking = getBooking(bookingId);
+        Booking booking = getLockedBooking(bookingId);
 
         authorizeCustomer(booking);
 
@@ -240,7 +240,7 @@ public class BookingChargeService {
             Long bookingId,
             BillRejectionRequest request) {
 
-        Booking booking = getBooking(bookingId);
+        Booking booking = getLockedBooking(bookingId);
 
         authorizeCustomer(booking);
 
@@ -331,6 +331,10 @@ public class BookingChargeService {
     // =========================================================
     // BOOKING HELPERS
     // =========================================================
+
+    private Booking getLockedBooking(Long bookingId) {
+        return bookingRepository.findForUpdate(bookingId).orElseThrow(() -> new RuntimeException("Booking not found"));
+    }
 
     private Booking getBooking(Long bookingId) {
 

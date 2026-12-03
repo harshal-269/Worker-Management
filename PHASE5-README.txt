@@ -1,0 +1,7 @@
+LocalWorker Phase 5 cumulative admin patch (5A–5D)
+Extract into Worker-Management root, replacing matching files. Requires previously applied phases 1–4.
+Back up local database and commit or stash current source before installation.
+Schema: Hibernate ddl-auto=update adds nullable workers.approval_status. Existing NULL rows are treated as approved; new workers are pending. Do not change ddl-auto to create or create-drop. Verify schema on local MySQL before production.
+Suspension blocks discovery and new bookings, not login, existing bookings or profile maintenance. Admin cancellation uses existing eligibility rules and notifies both parties. No arbitrary booking status overrides.
+Checks performed: full Java source compilation with dependencies extracted from original backend jar; full TypeScript forced build; four approval model smoke assertions. Vite bundling blocked by missing Linux native binding in Windows node_modules. No running MySQL/API/browser integration test performed.
+Local test: restart backend; npm run build; npm run dev. Verify existing admin and customers, service CRUD, existing workers approved, new worker pending, approval and suspension, customer discovery and direct booking rejection, existing bookings preserved, cancellation of pending/accepted only, rejection of ineligible cancellations, non-admin denied admin endpoints. Verify after restart. Do not deploy until tests pass.

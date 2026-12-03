@@ -72,9 +72,13 @@ public class BookingService {
             );
         }
 
-        Worker worker = workerRepository.findById(request.getWorkerId())
+        Worker worker = workerRepository.findForApprovalOrBooking(request.getWorkerId())
                 .orElseThrow(() ->
                         new RuntimeException("Worker not found"));
+
+        if (!worker.isApproved()) {
+            throw new IllegalStateException("This worker is not approved for new bookings");
+        }
 
         Service service = serviceRepository.findById(request.getServiceId())
                 .orElseThrow(() ->
@@ -105,11 +109,14 @@ public class BookingService {
             );
         }
 
+        BookingSchedulePolicy.validate(request.getScheduledAt(), BookingSchedulePolicy.now());
+        if (!worker.isAvailable()) throw new IllegalStateException("Worker is currently unavailable.");
+        ensureSlot(worker.getId(), request.getScheduledAt(), null);
         Booking booking = new Booking();
 
         booking.setScheduledAt(request.getScheduledAt());
-        booking.setAddress(request.getAddress());
-        booking.setProblemDescription(request.getProblemDescription());
+        booking.setAddress(request.getAddress().trim());
+        booking.setProblemDescription(request.getProblemDescription().trim());
 
         booking.setCustomer(customer);
         booking.setWorker(worker);
@@ -162,7 +169,7 @@ public class BookingService {
     @Transactional
     public BookingResponse acceptBooking(Long id) {
 
-        Booking booking = getBookingEntity(id);
+        Booking booking = getLockedBooking(id);
 
         authorizeAssignedWorkerOrAdmin(booking);
 
@@ -172,6 +179,7 @@ public class BookingService {
                 "Only PENDING bookings can be accepted"
         );
 
+        BookingSchedulePolicy.validate(booking.getScheduledAt(), BookingSchedulePolicy.now());
         booking.setStatus(BookingStatus.ACCEPTED);
 
         Booking savedBooking = bookingRepository.save(booking);
@@ -194,7 +202,7 @@ public class BookingService {
     @Transactional
     public BookingResponse rejectBooking(Long id, String reason) {
 
-        Booking booking = getBookingEntity(id);
+        Booking booking = getLockedBooking(id);
 
         authorizeAssignedWorkerOrAdmin(booking);
 
@@ -205,7 +213,7 @@ public class BookingService {
         );
 
         booking.setStatus(BookingStatus.REJECTED);
-        booking.setRejectionReason(reason.trim());
+        booking.setRejectionReason(validReason(reason));
         booking.setRejectedAt(LocalDateTime.now());
 
         Booking savedBooking = bookingRepository.save(booking);
@@ -230,7 +238,7 @@ public class BookingService {
     @Transactional
     public BookingResponse startBooking(Long id) {
 
-        Booking booking = getBookingEntity(id);
+        Booking booking = getLockedBooking(id);
 
         authorizeAssignedWorkerOrAdmin(booking);
 
@@ -262,7 +270,7 @@ public class BookingService {
     @Transactional
     public BookingResponse completeBooking(Long id) {
 
-        Booking booking = getBookingEntity(id);
+        Booking booking = getLockedBooking(id);
 
         authorizeAssignedWorkerOrAdmin(booking);
 
@@ -293,7 +301,7 @@ public class BookingService {
     @Transactional
     public BookingResponse cancelBooking(Long id, String reason) {
 
-        Booking booking = getBookingEntity(id);
+        Booking booking = getLockedBooking(id);
 
         authorizeCustomerOrAdmin(booking);
 
@@ -315,7 +323,7 @@ public class BookingService {
         }
 
         booking.setStatus(BookingStatus.CANCELLED);
-        booking.setCancellationReason(reason.trim());
+        booking.setCancellationReason(validReason(reason));
         booking.setCancelledAt(LocalDateTime.now());
 
         Booking savedBooking = bookingRepository.save(booking);
@@ -325,14 +333,54 @@ public class BookingService {
                 booking.getWorker().getUser(),
                 savedBooking,
                 "Booking Cancelled",
-                booking.getCustomer().getName()
+                (hasRole(Role.ADMIN) ? "An administrator" : booking.getCustomer().getName())
                         + " has cancelled the booking for "
                         + booking.getService().getName() + " service. Reason: "
                         + reason.trim(),
                 "BOOKING_CANCELLED"
         );
 
+        if (isAdmin()) {
+            notificationService.createNotification(booking.getCustomer(), savedBooking,
+                    "Booking Cancelled", "An administrator cancelled your booking. Reason: " + reason.trim(), "BOOKING_CANCELLED");
+        }
         return convertToResponse(savedBooking);
+    }
+
+    private String validReason(String reason) {
+        if (reason == null || reason.isBlank() || reason.trim().length() > 1000)
+            throw new IllegalStateException("Provide a reason of 1 to 1000 characters.");
+        return reason.trim();
+    }
+
+    private Booking getLockedBooking(Long id) {
+        return bookingRepository.findForUpdate(id).orElseThrow(() -> new RuntimeException("Booking not found"));
+    }
+
+    private void ensureSlot(Long workerId, LocalDateTime time, Long excludeId) {
+        var conflicts = bookingRepository.findConflicts(workerId,
+            List.of(BookingStatus.PENDING, BookingStatus.ACCEPTED, BookingStatus.IN_PROGRESS),
+            time.minusMinutes(BookingSchedulePolicy.SLOT_MINUTES), time.plusMinutes(BookingSchedulePolicy.SLOT_MINUTES));
+        if (conflicts.stream().anyMatch(b -> !b.getId().equals(excludeId)))
+            throw new IllegalStateException("This worker already has a booking within this one-hour appointment window. Choose another time.");
+    }
+
+    @Transactional
+    public BookingResponse rescheduleBooking(Long id, LocalDateTime time) {
+        requireRole(Role.CUSTOMER);
+        Long workerId = bookingRepository.findWorkerId(id).orElseThrow(() -> new RuntimeException("Booking not found"));
+        Worker worker = workerRepository.findForApprovalOrBooking(workerId).orElseThrow(() -> new RuntimeException("Worker not found"));
+        Booking booking = getLockedBooking(id);
+        authorizeCustomerOrAdmin(booking);
+        validateStatus(booking, BookingStatus.PENDING, "Only pending bookings can be rescheduled. For accepted bookings, contact the worker or cancel and rebook.");
+        if (!worker.isApproved() || !worker.isAvailable()) throw new IllegalStateException("Worker is currently unavailable.");
+        BookingSchedulePolicy.validate(time, BookingSchedulePolicy.now());
+        if (time.equals(booking.getScheduledAt())) return convertToResponse(booking);
+        ensureSlot(workerId, time, id);
+        booking.setScheduledAt(time);
+        Booking saved = bookingRepository.save(booking);
+        notificationService.createNotification(worker.getUser(), saved, "Booking Rescheduled", "The customer changed the appointment to " + time + " IST.", "BOOKING_RESCHEDULED");
+        return convertToResponse(saved);
     }
 
     // Get the authenticated user's email from the JWT security context

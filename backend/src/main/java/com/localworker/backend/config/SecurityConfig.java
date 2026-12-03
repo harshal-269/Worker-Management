@@ -100,6 +100,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/images/upload/**")
                         .authenticated()
 
+                        // Dedicated admin APIs
+                        .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+
                         // Customer profile
                         .requestMatchers(HttpMethod.GET, "/api/users/me")
                         .hasAnyAuthority("ROLE_CUSTOMER", "ROLE_WORKER", "ROLE_ADMIN")

@@ -10,5 +10,5 @@ export function EmptyState({icon,title,children,action}: {icon:ReactNode;title:s
   return <div className="lw-ui-empty"><div className="lw-ui-empty-icon" aria-hidden="true">{icon}</div><h3>{title}</h3><p>{children}</p>{action}</div>;
 }
 export function SuccessNotice({children,onDismiss}: {children:ReactNode;onDismiss:()=>void}) {
-  return <div className="lw-ui-toast"><div role="status" className="lw-ui-toast-message"><CheckCircle2 size={20} aria-hidden="true"/><span>{children}</span></div><Button variant="quiet" aria-label="Dismiss notification" onClick={onDismiss}><X size={18}/></Button></div>;
+  return <div className="lw-ui-toast"><div role="status" className="lw-ui-toast-message"><CheckCircle2 size={20} aria-hidden="true"/><span>{children}</span></div><Button variant="quiet" aria-label="Dismiss notification" onClick={onDismiss}><X size={18} aria-hidden="true"/></Button></div>;
 }
