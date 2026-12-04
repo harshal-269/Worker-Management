@@ -1,3 +1,4 @@
+import api from "../api/axios";
 import { Skeleton, SuccessNotice } from "../components/ui/Primitives";
 import { useWorkerServices } from "../hooks/useWorkerServices";
 import { useWorkerReviews } from "../hooks/useWorkerReviews";
@@ -216,6 +217,17 @@ function WorkerDashboard() {
   };
 
 
+  const removeProfileImage = async () => {
+    if (!worker || imageUploading) return;
+    setImageUploading(true); setImageError(""); setImageSuccess("");
+    try {
+      await api.delete(`/images/worker/${worker.id}`);
+      setProfileImageUrl(current => { if (current) URL.revokeObjectURL(current); return null; });
+      setWorker(current => current ? {...current, profileImage: null} : current);
+      setImageSuccess("Profile picture removed.");
+    } catch (error: any) { setImageError(error?.response?.data?.message || "Could not remove profile picture."); }
+    finally { setImageUploading(false); }
+  };
   const handleProfileImageSelection = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -697,6 +709,7 @@ function WorkerDashboard() {
                   {imageUploading ? "Uploading picture..." : "Change Profile Picture"}
                 </button>
 
+                {worker?.profileImage && <button type="button" disabled={imageUploading} onClick={() => void removeProfileImage()} className="mt-2 w-full rounded-xl border px-4 py-2 text-sm">Remove profile picture</button>}
                 <p className="mt-2 text-xs text-gray-400">
                   JPG, PNG or WebP · Maximum 5 MB
                 </p>

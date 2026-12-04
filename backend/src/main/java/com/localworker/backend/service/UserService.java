@@ -52,13 +52,15 @@ public class UserService {
     }
 
     private CustomerProfileDTO toProfileDTO(User user) {
-        return new CustomerProfileDTO(
+        CustomerProfileDTO dto = new CustomerProfileDTO(
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
                 user.getPhone(),
                 user.getRole()
         );
+        dto.setProfileImage(user.getProfileImage() == null ? null : "/api/images/" + user.getProfileImage());
+        return dto;
     }
 
     public User createUser(User user) {

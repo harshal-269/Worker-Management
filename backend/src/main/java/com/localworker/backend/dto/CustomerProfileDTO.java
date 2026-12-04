@@ -5,6 +5,9 @@ import com.localworker.backend.model.Role;
 public class CustomerProfileDTO {
 
     private Long id;
+    private String profileImage;
+    public String getProfileImage() { return profileImage; }
+    public void setProfileImage(String value) { profileImage = value; }
     private String name;
     private String email;
     private String phone;

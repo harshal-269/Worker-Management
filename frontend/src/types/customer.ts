@@ -45,6 +45,7 @@ export type ServiceOption = {
 };
 
 export type CustomerProfile = {
+  profileImage?: string | null;
   id: number;
   name: string;
   email: string;

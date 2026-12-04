@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import api from "../../api/axios";
 
 import {
   UserRound,
@@ -34,6 +36,29 @@ export default function CustomerProfile(props: Props) {
     initials,
   } = props;
 
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  useEffect(() => {
+    let active = true; let url: string | undefined;
+    setPhoto(null);
+    if (customerProfile?.profileImage) api.get<Blob>(customerProfile.profileImage.replace(/^\/api/, ""), {responseType:"blob"}).then(r => {
+      if (active) { url = URL.createObjectURL(r.data); setPhoto(url); }
+    }).catch(() => { if (active) setPhotoError("Could not load profile photo."); });
+    return () => { active = false; if (url) URL.revokeObjectURL(url); };
+  }, [customerProfile?.profileImage]);
+  async function changePhoto(file?: File) {
+    setPhotoBusy(true); setPhotoError("");
+    try {
+      if (file) {
+        if (! ["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5*1024*1024) throw new Error("Choose a JPG, PNG or WebP image up to 5 MB.");
+        const data = new FormData(); data.append("file",file);
+        await api.post("/images/upload/customer/me",data);
+      } else await api.delete("/images/customer/me");
+      await loadCustomerProfile();
+    } catch (e: any) { setPhotoError(e?.response?.data?.message || e?.message || "Photo update failed."); }
+    finally { setPhotoBusy(false); }
+  }
   return (
     <div className="space-y-6">
       {/* Profile header */}
@@ -140,7 +165,7 @@ export default function CustomerProfile(props: Props) {
               <div className="flex flex-col items-center gap-5 sm:flex-row">
                 <div className="relative">
                   <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 text-3xl font-semibold text-white shadow-none shadow-blue-700/20">
-                    {initials(customerProfile.name)}
+                    {photo ? <img src={photo} alt="Profile" className="h-full w-full rounded-2xl object-cover" /> : initials(customerProfile.name)}
                   </div>
                   <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-4 border-white bg-blue-500 text-white">
                     <CheckCircle2 size={15} />
@@ -148,6 +173,11 @@ export default function CustomerProfile(props: Props) {
                 </div>
 
                 <div className="min-w-0 flex-1 text-center sm:text-left">
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    <label className="cursor-pointer rounded-lg border px-3 py-2 text-sm">{photoBusy ? "Updating..." : "Change photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={photoBusy || profileEditing} onChange={e => { const file=e.target.files?.[0]; e.target.value=""; if(file) void changePhoto(file); }} /></label>
+                    {customerProfile.profileImage && <button type="button" disabled={photoBusy || profileEditing} onClick={() => void changePhoto()} className="rounded-lg border px-3 py-2 text-sm">Remove photo</button>}
+                  </div>
+                  {photoError && <p role="alert" className="text-sm text-red-600">{photoError}</p>}
                   <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
                     Your account
                   </p>

@@ -1,0 +1,4 @@
+Phase 9 — profile photo persistence
+Extract at project root. Backup local and production DB first.
+New images are stored in MySQL/TiDB, not Cloudinary; no external account or new secret. Existing local images remain readable if files still exist; re-upload old photos for persistence. Hibernate ddl-auto=update must create profile_images and users.profile_image; verify before deployment. DB quota applies. Removed/replaced photos are detached, not physically purged; old URLs remain public as in existing API. Do not use sensitive photos. No portfolio. Existing profile edit forms retained.
+Test customer and worker upload, replacement, removal, reload, restart, cross-account delete denial, invalid format and >5MB. Test frontend build and backend compilation locally before pushing. Verify TiDB persistence after redeploy.

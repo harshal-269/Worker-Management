@@ -24,10 +24,12 @@ public class ImageController {
 
     private final FileStorageService fileStorageService;
     private final WorkerService workerService;
+    private final com.localworker.backend.repository.UserRepository users;
 
     public ImageController(
             FileStorageService fileStorageService,
-            WorkerService workerService) {
+            WorkerService workerService, com.localworker.backend.repository.UserRepository users) {
+        this.users = users;
 
         this.fileStorageService = fileStorageService;
         this.workerService = workerService;
@@ -35,6 +37,7 @@ public class ImageController {
 
     // Upload an image for the authenticated worker
     // ADMIN can update any worker's image
+    @org.springframework.transaction.annotation.Transactional
     @PostMapping(
             value = "/upload/worker/{workerId}",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE
@@ -84,6 +87,37 @@ public class ImageController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    private com.localworker.backend.model.User customer(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) throw new AccessDeniedException("Authentication required");
+        var user = users.findByEmailIgnoreCase(auth.getName()).orElseThrow(() -> new AccessDeniedException("Account not found"));
+        if (user.getRole() != com.localworker.backend.model.Role.CUSTOMER) throw new AccessDeniedException("Customer required");
+        return user;
+    }
+    @PostMapping(value="/upload/customer/me", consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
+    @org.springframework.transaction.annotation.Transactional
+    public ResponseEntity<Map<String,String>> uploadCustomer(@RequestParam("file") MultipartFile file, Authentication auth) {
+        var user = customer(auth);
+        String filename = fileStorageService.storeFile(file);
+        user.setProfileImage(filename);
+        users.save(user);
+        return ResponseEntity.ok(Map.of("imageUrl", "/api/images/" + filename));
+    }
+    @DeleteMapping("/customer/me")
+    @org.springframework.transaction.annotation.Transactional
+    public ResponseEntity<Void> removeCustomer(Authentication auth) {
+        var user = customer(auth);
+        user.setProfileImage(null);
+        users.save(user);
+        return ResponseEntity.noContent().build();
+    }
+    @DeleteMapping("/worker/{workerId}")
+    public ResponseEntity<Void> removeWorker(@PathVariable Long workerId, Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) throw new AccessDeniedException("Authentication required");
+        Worker worker = workerService.getWorkerEntityById(workerId);
+        if (worker.getUser() == null || !auth.getName().equalsIgnoreCase(worker.getUser().getEmail())) throw new AccessDeniedException("You can only remove your own photo");
+        workerService.updateWorkerProfileImage(workerId, null);
+        return ResponseEntity.noContent().build();
+    }
     // Retrieve an uploaded image
     @GetMapping("/{filename}")
     public ResponseEntity<byte[]> getImage(

@@ -21,6 +21,11 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name="profile_image")
+    private String profileImage;
+    public String getProfileImage() { return profileImage; }
+    public void setProfileImage(String value) { profileImage = value; }
+
     @NotBlank(message = "Name is required")
     private String name;
 

@@ -24,9 +24,11 @@ public class FileStorageService {
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024;
 
     private final Path uploadDirectory;
+    private final com.localworker.backend.repository.ProfileImageRepository images;
 
     public FileStorageService(
-            @Value("${app.file.upload-dir:uploads}") String uploadDirectory) {
+            @Value("${app.file.upload-dir:uploads}") String uploadDirectory, com.localworker.backend.repository.ProfileImageRepository images) {
+        this.images = images;
 
         this.uploadDirectory = Paths.get(uploadDirectory)
                 .toAbsolutePath()
@@ -104,7 +106,7 @@ public class FileStorageService {
             }
 
             // Save only after validation succeeds.
-            Files.write(destination, fileBytes);
+            images.save(new com.localworker.backend.model.ProfileImage(filename, fileBytes));
 
             return filename;
 
@@ -189,6 +191,8 @@ public class FileStorageService {
                     "Invalid filename");
         }
 
+        var stored = images.findById(filename);
+        if (stored.isPresent()) return stored.get().getContent();
         Path filePath = uploadDirectory
                 .resolve(filename)
                 .normalize();
