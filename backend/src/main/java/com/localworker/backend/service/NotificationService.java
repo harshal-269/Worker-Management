@@ -59,7 +59,7 @@ public class NotificationService {
         Notification notification = notificationRepository
                 .findByIdAndUser_Email(notificationId, email)
                 .orElseThrow(() ->
-                        new RuntimeException("Notification not found"));
+                        new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Notification not found"));
 
         notification.setRead(true);
         notificationRepository.save(notification);
@@ -67,15 +67,7 @@ public class NotificationService {
 
     @Transactional
     public void markAllAsRead(String email) {
-        List<Notification> notifications =
-                notificationRepository
-                        .findByUser_EmailOrderByCreatedAtDesc(email);
-
-        notifications.stream()
-                .filter(notification -> !notification.isRead())
-                .forEach(notification -> notification.setRead(true));
-
-        notificationRepository.saveAll(notifications);
+        notificationRepository.markUnreadAsRead(email);
     }
 
     private NotificationResponse convertToDTO(Notification notification) {

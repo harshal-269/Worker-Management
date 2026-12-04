@@ -1,6 +1,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bell, Check, CheckCheck, Loader2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import Pagination, { pageIndex } from "../components/ui/Pagination";
 import api from "../api/axios";
 
 interface Notification {
@@ -14,6 +16,10 @@ interface Notification {
 }
 
 const NotificationBell = () => {
+  const navigate = useNavigate();
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [page, setPage] = useState(0);
+  const [actionError, setActionError] = useState("");
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -74,12 +80,15 @@ const NotificationBell = () => {
   }, [isOpen, revision]);
 
   const toggleNotifications = () => {
+    setPage(0);
+    setActionError("");
     setIsOpen((previous) => !previous);
   };
 
   const markAsRead = async (id: number) => {
     if (mutationPending.current) return;
     mutationPending.current = true;
+    setActionError("");
     setLoading(true);
     try {
       await api.patch(`/notifications/${id}/read`);
@@ -88,6 +97,7 @@ const NotificationBell = () => {
       ));
       setUnreadCount((previous) => Math.max(0, previous - 1));
     } catch (error) {
+      setActionError("Could not mark notification as read. Please retry.");
       console.error("Failed to mark notification as read:", error);
     } finally {
       mutationPending.current = false;
@@ -99,6 +109,7 @@ const NotificationBell = () => {
   const markAllAsRead = async () => {
     if (unreadCount === 0 || mutationPending.current) return;
     mutationPending.current = true;
+    setActionError("");
     setLoading(true);
     try {
       await api.patch("/notifications/read-all");
@@ -107,6 +118,7 @@ const NotificationBell = () => {
       })));
       setUnreadCount(0);
     } catch (error) {
+      setActionError("Could not mark all notifications as read. Please retry.");
       console.error("Failed to mark all notifications as read:", error);
     } finally {
       mutationPending.current = false;
@@ -115,6 +127,22 @@ const NotificationBell = () => {
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setIsOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [isOpen]);
+
+  const filtered = notifications.filter(n => !unreadOnly || !n.read);
+  const currentPage = pageIndex(page, filtered.length, 5);
+  const visible = filtered.slice(currentPage * 5, currentPage * 5 + 5);
+  const role = (sessionStorage.getItem("role") || "").replace(/^ROLE_/, "").toUpperCase();
+  const destination = (n: Notification) => {
+    if (role !== "CUSTOMER" && role !== "WORKER") return null;
+    const section = n.type === "WORKER_APPROVAL" && role === "WORKER" ? "profile" : n.bookingId ? (n.type.startsWith("BILL_") ? "bills" : "bookings") : null;
+    return section ? `/${role.toLowerCase()}/dashboard/${section}` : null;
+  };
   const formatDate = (date: string) => {
     const parsedDate = new Date(date);
 
@@ -183,6 +211,12 @@ const NotificationBell = () => {
               </button>
             </div>
 
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-2">
+              <button type="button" aria-pressed={!unreadOnly} onClick={() => {setUnreadOnly(false);setPage(0);}} className={`rounded-lg px-3 py-1 text-xs ${!unreadOnly ? "bg-blue-100 text-blue-700" : "text-slate-500"}`}>All</button>
+              <button type="button" aria-pressed={unreadOnly} onClick={() => {setUnreadOnly(true);setPage(0);}} className={`rounded-lg px-3 py-1 text-xs ${unreadOnly ? "bg-blue-100 text-blue-700" : "text-slate-500"}`}>Unread</button>
+              <button type="button" onClick={() => setRevision(v => v + 1)} disabled={fetching || loading} className="ml-auto text-xs text-blue-600 disabled:opacity-50">Refresh</button>
+            </div>
+            {(actionError || (fetchError && notifications.length > 0)) && <p role="alert" className="px-4 py-2 text-xs text-red-600">{actionError || "Updates unavailable. Showing last loaded notifications."}</p>}
             <div className="max-h-[380px] overflow-y-auto">
               {fetching && notifications.length === 0 ? (
                 <div className="px-4 py-8 text-center text-sm text-slate-500" role="status">Loading notifications...</div>
@@ -199,7 +233,7 @@ const NotificationBell = () => {
                   </p>
                 </div>
               ) : (
-                notifications.map((notification) => (
+                filtered.length === 0 ? <p className="px-4 py-8 text-center text-sm text-slate-500">No unread notifications.</p> : visible.map((notification) => (
                   <div
                     key={notification.id}
                     className={`border-b border-slate-100 px-4 py-4 transition ${
@@ -240,15 +274,16 @@ const NotificationBell = () => {
 
                         <p className="mt-2 text-[11px] text-slate-400">
                           {formatDate(notification.createdAt)}
-                          {notification.bookingId &&
-                            ` · Booking #${notification.bookingId}`}
+
                         </p>
+                        {destination(notification) && <button type="button" className="mt-2 text-xs font-medium text-blue-600 hover:underline" onClick={() => { if (!notification.read) void markAsRead(notification.id); setIsOpen(false); navigate(destination(notification)!); }}>View {notification.type.startsWith("BILL_") ? "bills" : notification.type === "WORKER_APPROVAL" ? "profile" : "bookings"}</button>}
                       </div>
                     </div>
                   </div>
                 ))
               )}
             </div>
+            <div className="px-4"><Pagination page={currentPage} total={filtered.length} size={5} onChange={setPage}/></div>
           </div>
         </>
       )}

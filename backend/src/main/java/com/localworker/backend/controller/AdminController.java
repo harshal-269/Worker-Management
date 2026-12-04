@@ -11,13 +11,16 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
+    private final com.localworker.backend.service.NotificationService notificationService;
     private final UserRepository users;
     private final WorkerRepository workers;
     private final BookingRepository bookings;
     private final ReviewRepository reviews;
     private final WorkerServiceOfferingRepository offerings;
     public AdminController(UserRepository users, WorkerRepository workers, BookingRepository bookings,
-                           ReviewRepository reviews, WorkerServiceOfferingRepository offerings) {
+                           ReviewRepository reviews, WorkerServiceOfferingRepository offerings,
+                           com.localworker.backend.service.NotificationService notificationService) {
+        this.notificationService = notificationService;
         this.users = users; this.workers = workers; this.bookings = bookings;
         this.reviews = reviews; this.offerings = offerings;
     }
@@ -32,8 +35,11 @@ public class AdminController {
     public void changeApproval(@PathVariable Long id, @RequestBody ApprovalRequest request) {
         if (request.status() == null) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Status required");
         var worker = workers.findForApprovalOrBooking(id).orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Worker not found"));
+        if (worker.getApprovalStatus() == request.status()) return;
         worker.setApprovalStatus(request.status());
         workers.save(worker);
+        notificationService.createNotification(worker.getUser(), null, "Account status updated",
+            "Your worker approval status is now " + request.status().name().toLowerCase(java.util.Locale.ROOT) + ".", "WORKER_APPROVAL");
     }
     @GetMapping("/overview")
     @Transactional(readOnly = true)
