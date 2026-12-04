@@ -1,3 +1,5 @@
+import { useState } from "react";
+import Pagination, { pageIndex } from "../../components/ui/Pagination";
 import { Skeleton } from "../../components/ui/Primitives";
 
 import {
@@ -64,7 +66,24 @@ export default function CustomerFindWorkers(props: Props) {
     loadWorkersAndServices,
   } = props;
 
+  const [availableOnly,setAvailableOnly] = useState(false);
+  const [minRating,setMinRating] = useState("0");
+  const [maxPrice,setMaxPrice] = useState("");
+  const [sort,setSort] = useState("default");
+  const [page,setPage] = useState(0);
+  const price = (worker: Worker) => {
+    const prices = (worker.services ?? []).filter(s=>selectedService === "All Services" || s.name.toLowerCase() === selectedService.toLowerCase()).map(s=>s.price).filter((p): p is number=>typeof p === "number" && Number.isFinite(p));
+    return prices.length ? Math.min(...prices) : null;
+  };
+  const rating = (worker: Worker) => workerRatings[worker.id]?.averageRating ?? 0;
+  const results = filteredWorkers.filter(w => (!availableOnly || w.available) && rating(w)>=Number(minRating) && (maxPrice === "" || (price(w)!==null && price(w)!<=Number(maxPrice)))).sort((a,b)=>{
+    if(sort === "rating") return rating(b)-rating(a) || a.id-b.id;
+    if(sort === "low" || sort === "high") { const x=price(a),y=price(b); if(x===null) return y===null?a.id-b.id:1; if(y===null)return -1; return (sort === "low" ? x-y : y-x)||a.id-b.id; }
+    return a.id-b.id;
+  });
+  const current = pageIndex(page,results.length,6);
   const clearFilters = () => {
+    setAvailableOnly(false);setMinRating("0");setMaxPrice("");setSort("default");setPage(0);
     setSearchTerm("");
     setLocation("");
     setSelectedService("All Services");
@@ -162,7 +181,7 @@ export default function CustomerFindWorkers(props: Props) {
             <Search size={19} className="shrink-0 text-slate-400" />
             <input
               value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
+              onChange={(event) => (setSearchTerm(event.target.value), setPage(0))}
               placeholder="Worker name or description"
               aria-label="Search worker or description"
               className="min-w-0 w-full bg-transparent py-3.5 text-sm text-slate-800 outline-none placeholder:text-slate-400"
@@ -173,7 +192,7 @@ export default function CustomerFindWorkers(props: Props) {
             <MapPin size={19} className="shrink-0 text-slate-400" />
             <input
               value={location}
-              onChange={(event) => setLocation(event.target.value)}
+              onChange={(event) => (setLocation(event.target.value), setPage(0))}
               placeholder="Enter your location"
               aria-label="Filter workers by location"
               className="min-w-0 w-full bg-transparent py-3.5 text-sm text-slate-800 outline-none placeholder:text-slate-400"
@@ -182,7 +201,7 @@ export default function CustomerFindWorkers(props: Props) {
 
           <select
             value={selectedService}
-            onChange={(event) => setSelectedService(event.target.value)}
+            onChange={(event) => (setSelectedService(event.target.value), setPage(0))}
             aria-label="Filter by service"
             className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50"
           >
@@ -196,6 +215,12 @@ export default function CustomerFindWorkers(props: Props) {
         </div>
       </section>
 
+      <section className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-4">
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={availableOnly} onChange={e=>{setAvailableOnly(e.target.checked);setPage(0);}}/> Available only</label>
+        <label className="text-xs font-semibold">Minimum rating<select className="mt-1 block w-full rounded-lg border border-slate-200 p-2" value={minRating} onChange={e=>{setMinRating(e.target.value);setPage(0);}}><option value="0">Any rating</option><option value="3">3+</option><option value="4">4+</option><option value="4.5">4.5+</option></select></label>
+        <label className="text-xs font-semibold">Max visiting charge (₹)<input className="mt-1 block w-full rounded-lg border border-slate-200 p-2" type="number" min="0" value={maxPrice} onChange={e=>{setMaxPrice(e.target.value);setPage(0);}} placeholder="Any"/></label>
+        <label className="text-xs font-semibold">Sort by<select className="mt-1 block w-full rounded-lg border border-slate-200 p-2" value={sort} onChange={e=>{setSort(e.target.value);setPage(0);}}><option value="default">Default</option><option value="rating">Highest rating</option><option value="low">Price low to high</option><option value="high">Price high to low</option></select></label>
+      </section>
       {/* Service categories */}
       <section>
         <div className="mb-5">
@@ -223,11 +248,10 @@ export default function CustomerFindWorkers(props: Props) {
                 type="button"
                 key={service.id}
                 disabled={serviceCount === 0}
-                onClick={() =>
-                  setSelectedService(
-                    isSelected ? "All Services" : service.name
-                  )
-                }
+                onClick={() => {
+                  setSelectedService(isSelected ? "All Services" : service.name);
+                  setPage(0);
+                }}
                 className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40 sm:p-5 ${
                   isSelected
                     ? "border-emerald-500 bg-blue-50 ring-2 ring-blue-100"
@@ -280,7 +304,7 @@ export default function CustomerFindWorkers(props: Props) {
 
           <div className="flex items-center justify-between gap-3 sm:justify-end">
             <span className="rounded-full bg-blue-50 px-3 py-2 text-xs font-bold text-emerald-800">
-              {filteredWorkers.length} found
+              {results.length} found
             </span>
 
             <button
@@ -311,7 +335,7 @@ export default function CustomerFindWorkers(props: Props) {
           <Skeleton grid />
         ) : (
           <div className="mt-6 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-            {filteredWorkers.map((worker) => {
+            {results.slice(current*6,(current+1)*6).map((worker) => {
               const imageUrl = getProfileImageUrl(worker.profileImage);
               const rating = workerRatings[worker.id]?.averageRating ?? 0;
               const reviewCount =
@@ -425,7 +449,7 @@ export default function CustomerFindWorkers(props: Props) {
                               key={service.id}
                               className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700"
                             >
-                              {service.name}
+                              {service.name}{typeof service.price === "number" ? ` · ₹${service.price}` : ""}
                             </span>
                           ))}
                         </div>
@@ -465,7 +489,7 @@ export default function CustomerFindWorkers(props: Props) {
             })}
 
             {/* Empty state */}
-            {filteredWorkers.length === 0 && (
+            {results.length === 0 && (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center lg:col-span-2 xl:col-span-3">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-emerald-600">
                   <Search size={29} />
@@ -494,6 +518,7 @@ export default function CustomerFindWorkers(props: Props) {
           </div>
         )}
       </section>
+      {!workersLoading && <Pagination page={current} total={results.length} size={6} onChange={setPage} />}
     </div>
   );
 }

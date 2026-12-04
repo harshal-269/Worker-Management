@@ -8,6 +8,10 @@ import java.math.BigDecimal;
 public class BookingResponse {
 
     private Long id;
+    private Long accountBookingNumber;
+
+    public Long getAccountBookingNumber() { return accountBookingNumber; }
+    public void setAccountBookingNumber(Long value) { this.accountBookingNumber = value; }
 
     private Long customerId;
     private Long workerId;

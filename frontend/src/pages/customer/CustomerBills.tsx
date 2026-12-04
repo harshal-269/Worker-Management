@@ -358,7 +358,7 @@ export default function CustomerBills({
                     </h3>
 
                     <p className="mt-1 text-sm text-slate-500">
-                      Booking #{booking.id}
+                      Booking #{booking.accountBookingNumber ?? booking.id}
                     </p>
 
                     <p className="mt-1 text-xs font-medium text-slate-400">

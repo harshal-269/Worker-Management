@@ -1,9 +1,9 @@
+import Pagination, { pageIndex } from "../../components/ui/Pagination";
 import { Skeleton } from "../../components/ui/Primitives";
 
 import { useMemo, useState } from "react";
 import {
   Check,
-  ChevronDown,
   ClipboardList,
   MapPin,
   Search,
@@ -44,26 +44,26 @@ export default function WorkerBookings({
   getStatusLabel,
 }: WorkerBookingsProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [showAllBookings, setShowAllBookings] = useState(false);
+  const [page, setPage] = useState(0);
+  const [status, setStatus] = useState("ALL");
 
   const filteredBookings = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    return bookings.filter((booking) =>
+    return bookings.filter((booking) => (status === "ALL" || booking.status === status) &&
       [
         getCustomerLabel(booking),
+        booking.customerName,
         booking.serviceName,
         booking.address,
         booking.status,
-        String(booking.id),
-      ].some((value) => value.toLowerCase().includes(query)),
-    );
-  }, [bookings, searchQuery, getCustomerLabel]);
+        String(booking.accountBookingNumber ?? booking.id),
+      ].some((value) => String(value ?? "").toLowerCase().includes(query.replace(/^#/, ""))),
+    ).sort((a,b) => b.id-a.id);
+  }, [bookings, searchQuery, getCustomerLabel, status]);
 
-  const visibleBookings =
-    showAllBookings || searchQuery.trim()
-      ? filteredBookings
-      : filteredBookings.slice(0, 5);
+  const current = pageIndex(page, filteredBookings.length, 5);
+  const visibleBookings = filteredBookings.slice(current*5,(current+1)*5);
 
   const pendingCount = bookings.filter((b) => b.status === "PENDING").length;
   const activeCount = bookings.filter(
@@ -96,7 +96,7 @@ export default function WorkerBookings({
             value={searchQuery}
             onChange={(event) => {
               setSearchQuery(event.target.value);
-              setShowAllBookings(false);
+              setPage(0);
             }}
             placeholder="Search customer, service, location..."
             className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
@@ -145,6 +145,9 @@ export default function WorkerBookings({
         })}
       </div>
 
+      <div className="flex flex-wrap gap-2" aria-label="Booking status filters">
+        {["ALL","PENDING","ACCEPTED","IN_PROGRESS","COMPLETED","REJECTED","CANCELLED"].map(value => <button key={value} type="button" aria-pressed={status===value} onClick={()=>{setStatus(value);setPage(0);}} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${status===value?"border-emerald-600 bg-emerald-50 text-emerald-800":"border-slate-200 text-slate-600"}`}>{value === "ALL" ? "All" : value.replaceAll("_"," ")}</button>)}
+      </div>
       {bookingsError && (
         <div
           role="alert"
@@ -185,7 +188,7 @@ export default function WorkerBookings({
               <ClipboardList size={27} />
             </div>
             <h3 className="mt-4 font-bold text-gray-900">
-              {searchQuery ? "No matching bookings" : "No bookings yet"}
+              {searchQuery || status !== "ALL" ? "No matching bookings" : "No bookings yet"}
             </h3>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">
               {searchQuery
@@ -207,7 +210,7 @@ export default function WorkerBookings({
             {visibleBookings.map((booking) => (
               <article
                 key={booking.id}
-                className="p-5 transition hover:bg-gray-50/60 sm:p-6"
+                className="p-4 transition hover:bg-gray-50/60"
               >
                 <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
                   <div className="flex min-w-0 items-start gap-3">
@@ -220,7 +223,7 @@ export default function WorkerBookings({
                           {getCustomerLabel(booking)}
                         </h3>
                         <span className="text-xs text-gray-400">
-                          Booking #{booking.id}
+                          Booking #{booking.accountBookingNumber ?? booking.id}
                         </span>
                       </div>
                       <p className="mt-1 font-medium text-emerald-700">
@@ -311,21 +314,7 @@ export default function WorkerBookings({
         )}
       </div>
 
-      {!searchQuery.trim() && filteredBookings.length > 5 && (
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowAllBookings((current) => !current)}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-blue-50"
-          >
-            {showAllBookings ? "Show fewer bookings" : `View all ${filteredBookings.length} bookings`}
-            <ChevronDown
-              size={16}
-              className={`transition ${showAllBookings ? "rotate-180" : ""}`}
-            />
-          </button>
-        </div>
-      )}
+      <Pagination page={current} total={filteredBookings.length} size={5} onChange={setPage} />
     </section>
   );
 }

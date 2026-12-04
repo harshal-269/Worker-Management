@@ -316,12 +316,12 @@ public class WorkerService {
         List<ServiceResponseDTO> services = offeringRepository
                 .findByWorker_IdAndActiveTrue(worker.getId())
                 .stream()
-                .map(WorkerServiceOffering::getService)
-                .map(service -> new ServiceResponseDTO(
-                        service.getId(),
-                        service.getName(),
-                        service.getDescription()
-                ))
+                .map(offering -> {
+                    var service = offering.getService();
+                    var dto = new ServiceResponseDTO(service.getId(), service.getName(), service.getDescription());
+                    dto.setPrice(offering.getPrice());
+                    return dto;
+                })
                 .toList();
 
         return new WorkerResponseDTO(

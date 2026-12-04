@@ -528,6 +528,11 @@ public class BookingService {
         BookingResponse response = new BookingResponse();
 
         response.setId(booking.getId());
+        if (hasRole(Role.CUSTOMER)) {
+            response.setAccountBookingNumber(bookingRepository.countByCustomer_IdAndIdLessThanEqual(booking.getCustomer().getId(), booking.getId()));
+        } else if (hasRole(Role.WORKER)) {
+            response.setAccountBookingNumber(bookingRepository.countByWorker_IdAndIdLessThanEqual(booking.getWorker().getId(), booking.getId()));
+        }
 
         response.setCustomerId(
                 booking.getCustomer().getId()

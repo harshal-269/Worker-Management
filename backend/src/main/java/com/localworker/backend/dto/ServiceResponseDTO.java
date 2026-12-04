@@ -5,6 +5,9 @@ public class ServiceResponseDTO {
     private Long id;
     private String name;
     private String description;
+    private java.math.BigDecimal price;
+    public java.math.BigDecimal getPrice() { return price; }
+    public void setPrice(java.math.BigDecimal price) { this.price = price; }
 
     public ServiceResponseDTO() {
     }

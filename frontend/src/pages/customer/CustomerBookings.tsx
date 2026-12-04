@@ -1,3 +1,5 @@
+import { useState } from "react";
+import Pagination, { pageIndex } from "../../components/ui/Pagination";
 import { Skeleton } from "../../components/ui/Primitives";
 
 import {
@@ -32,7 +34,6 @@ type Props = {
   bookingSortOrder: string;
   setBookingSortOrder: Dispatch<SetStateAction<string>>;
   filteredBookings: Booking[];
-  visibleBookings: Booking[];
   statusStyles: Record<BookingStatus, string>;
   formatStatus: (status?: string | null) => string;
   cancellingBookingId: number | null;
@@ -46,8 +47,6 @@ type Props = {
   setReviewsError: Dispatch<SetStateAction<string>>;
   openBookingDetails: (bookingId: number) => Promise<void>;
   formatBookingDate: (date: string) => string;
-  showAllBookings: boolean;
-  setShowAllBookings: Dispatch<SetStateAction<boolean>>;
   navigate: NavigateFunction;
 };
 
@@ -66,7 +65,6 @@ export default function CustomerBookings(props: Props) {
     bookingSortOrder,
     setBookingSortOrder,
     filteredBookings,
-    visibleBookings,
     statusStyles,
     formatStatus,
     cancellingBookingId,
@@ -80,11 +78,12 @@ export default function CustomerBookings(props: Props) {
     setReviewsError,
     openBookingDetails,
     formatBookingDate,
-    showAllBookings,
-    setShowAllBookings,
     navigate,
   } = props;
 
+  const [page, setPage] = useState(0);
+  const current = pageIndex(page, filteredBookings.length, 5);
+  const visibleBookings = filteredBookings.slice(current * 5, (current + 1) * 5);
   const groups = [
     { value: "ALL", label: "All bookings" },
     { value: "ACTIVE", label: "Active" },
@@ -164,7 +163,7 @@ export default function CustomerBookings(props: Props) {
               type="button"
               onClick={() => {
                 setBookingGroup(option.value);
-                setShowAllBookings(false);
+                setPage(0);
               }}
               className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
                 bookingGroup === option.value
@@ -185,7 +184,7 @@ export default function CustomerBookings(props: Props) {
               value={bookingSearch}
               onChange={(event) => {
                 setBookingSearch(event.target.value);
-                setShowAllBookings(false);
+                setPage(0);
               }}
               placeholder="Search worker, service or booking ID"
               aria-label="Search bookings"
@@ -197,7 +196,7 @@ export default function CustomerBookings(props: Props) {
             value={bookingStatusFilter}
             onChange={(event) => {
               setBookingStatusFilter(event.target.value);
-              setShowAllBookings(false);
+              setPage(0);
             }}
             aria-label="Filter bookings by status"
             className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
@@ -215,7 +214,7 @@ export default function CustomerBookings(props: Props) {
             value={bookingSortOrder}
             onChange={(event) => {
               setBookingSortOrder(event.target.value);
-              setShowAllBookings(false);
+              setPage(0);
             }}
             aria-label="Sort bookings by date"
             className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
@@ -300,7 +299,7 @@ export default function CustomerBookings(props: Props) {
               key={booking.id}
               className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-none transition duration-200 hover:border-blue-200 hover:shadow-none"
             >
-              <div className="p-5 sm:p-6">
+              <div className="p-4 sm:p-4">
                 {/* Booking title and actions */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                   <div className="min-w-0">
@@ -323,7 +322,7 @@ export default function CustomerBookings(props: Props) {
                     <p className="mt-2 text-sm text-slate-500">
                       Booking{" "}
                       <span className="font-bold text-slate-700">
-                        #{booking.id}
+                        #{booking.accountBookingNumber ?? booking.id}
                       </span>
                       <span className="mx-2 text-slate-300">•</span>
                       Worker{" "}
@@ -434,28 +433,7 @@ export default function CustomerBookings(props: Props) {
             </article>
           ))}
 
-          {/* Show all bookings */}
-          {filteredBookings.length > 3 && (
-            <div className="flex justify-center pt-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setShowAllBookings((current: boolean) => !current)
-                }
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-6 py-3 text-sm font-bold text-emerald-700 transition hover:bg-blue-50"
-              >
-                {showAllBookings
-                  ? "Show less"
-                  : `View all ${filteredBookings.length} bookings`}
-                <ArrowRight
-                  size={16}
-                  className={`transition-transform ${
-                    showAllBookings ? "-rotate-90" : "rotate-90"
-                  }`}
-                />
-              </button>
-            </div>
-          )}
+          <Pagination page={current} total={filteredBookings.length} size={5} onChange={setPage} />
         </div>
       )}
     </div>

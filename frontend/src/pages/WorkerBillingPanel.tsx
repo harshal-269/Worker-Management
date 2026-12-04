@@ -27,6 +27,7 @@ type BookingStatus =
   | "CANCELLED";
 
 interface WorkerBooking {
+  accountBookingNumber?: number | null;
   id: number;
   serviceName: string;
   customerName?: string | null;
@@ -437,7 +438,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
 
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <span className="text-xs text-slate-400">
-                          Booking #{booking.id}
+                          Booking #{booking.accountBookingNumber ?? booking.id}
                         </span>
 
                         <span className="h-1 w-1 rounded-full bg-slate-300" />
@@ -520,7 +521,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
               <div>
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
                   <Receipt size={15} />
-                  Booking #{bill.bookingId}
+                  Booking #{selectedBooking?.accountBookingNumber ?? bill.bookingId}
                 </div>
 
                 <h3 className="mt-2 text-xl font-bold text-slate-900">

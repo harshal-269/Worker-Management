@@ -29,6 +29,7 @@ export interface WorkerServiceOffering {
 
 export interface Booking {
   id: number;
+  accountBookingNumber?: number | null;
   customerId: number;
   workerId: number;
   serviceId: number;

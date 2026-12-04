@@ -19,6 +19,9 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
         @org.springframework.data.repository.query.Param("lower") java.time.LocalDateTime lower,
         @org.springframework.data.repository.query.Param("upper") java.time.LocalDateTime upper);
 
+    long countByCustomer_IdAndIdLessThanEqual(Long customerId, Long id);
+    long countByWorker_IdAndIdLessThanEqual(Long workerId, Long id);
+
     // Fetch bookings assigned to a specific worker
     List<Booking> findByWorker_Id(Long workerId);
 

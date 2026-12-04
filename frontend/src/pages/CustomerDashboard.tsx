@@ -152,7 +152,7 @@ function CustomerDashboard() {
   const [serviceOptions, setServiceOptions] = useState<ServiceOption[]>([]);
 
   const [workersLoading, setWorkersLoading] = useState(true);
-  const [showAllBookings, setShowAllBookings] = useState(false);
+
   const [bookingStatusFilter, setBookingStatusFilter] = useState("ALL");
   const [bookingSearch, setBookingSearch] = useState("");
   const [bookingSortOrder, setBookingSortOrder] = useState("NEWEST");
@@ -491,7 +491,7 @@ function CustomerDashboard() {
 
       setBookings((current) => [response.data, ...current]);
       setBookingWorker(null);
-      setBookingFormSuccess(`Booking #${response.data.id} created successfully.`);
+      setBookingFormSuccess(`Booking #${response.data.accountBookingNumber ?? response.data.id} created successfully.`);
       setBookingForm({
         scheduledAt: "",
         address: "",
@@ -529,20 +529,16 @@ function CustomerDashboard() {
           !query ||
           (booking.workerName || "").toLowerCase().includes(query) ||
           (booking.serviceName || "").toLowerCase().includes(query) ||
-          String(booking.id).includes(query);
+          String(booking.accountBookingNumber ?? booking.id).includes(query.replace(/^#/, ""));
 
         return matchesStatus && matchesGroup && matchesSearch;
       })
       .sort((a, b) => {
-        const dateA = new Date(a.scheduledAt).getTime();
-        const dateB = new Date(b.scheduledAt).getTime();
-        return bookingSortOrder === "OLDEST" ? dateA - dateB : dateB - dateA;
+        return bookingSortOrder === "OLDEST" ? a.id - b.id : b.id - a.id;
       });
   }, [bookings, bookingStatusFilter, bookingSearch, bookingSortOrder, bookingGroup]);
 
-  const visibleBookings = showAllBookings
-    ? filteredBookings
-    : filteredBookings.slice(0, 3);
+
 
   const pendingBookingsCount = bookings.filter((booking) => booking.status === "PENDING").length;
   const completedBookingsCount = bookings.filter((booking) => booking.status === "COMPLETED").length;
@@ -642,7 +638,6 @@ function CustomerDashboard() {
                   bookingSortOrder={bookingSortOrder}
                   setBookingSortOrder={setBookingSortOrder}
                   filteredBookings={filteredBookings}
-                  visibleBookings={visibleBookings}
                   statusStyles={statusStyles}
                   cancellingBookingId={cancellingBookingId}
                   setBookingToCancel={setBookingToCancel}
@@ -655,8 +650,6 @@ function CustomerDashboard() {
                   setReviewsError={setReviewsError}
                   openBookingDetails={openBookingDetails}
                   formatBookingDate={formatBookingDate}
-                  showAllBookings={showAllBookings}
-                  setShowAllBookings={setShowAllBookings}
                   navigate={navigate}
                     formatStatus={(status) => status ? formatStatus(status as BookingStatus) : "Unknown"}
                   />
@@ -730,7 +723,7 @@ function CustomerDashboard() {
                   <div>
                     <p className="text-sm font-bold uppercase tracking-wide text-amber-600">Share your experience</p>
                     <h2 id="review-form-title" className="mt-2 text-2xl font-extrabold text-slate-900">Review your service</h2>
-                    <p className="mt-1 text-sm text-slate-500">{reviewBooking.workerName || `Worker #${reviewBooking.workerId}`} · Booking #{reviewBooking.id}</p>
+                    <p className="mt-1 text-sm text-slate-500">{reviewBooking.workerName || `Worker #${reviewBooking.workerId}`} · Booking #{reviewBooking.accountBookingNumber ?? reviewBooking.id}</p>
                   </div>
                   <button type="button" aria-label="Close review form" onClick={() => setReviewBooking(null)} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100"><X size={20} /></button>
                 </div>
@@ -829,7 +822,7 @@ function CustomerDashboard() {
                   bookingDetailsError ? <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">{bookingDetailsError}</p> :
                   selectedBooking && <>
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4">
-                      <span className="font-bold text-slate-900">Booking #{selectedBooking.id}</span>
+                      <span className="font-bold text-slate-900">Booking #{selectedBooking.accountBookingNumber ?? selectedBooking.id}</span>
                       <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusStyles[selectedBooking.status] || statusStyles.PENDING}`}>{formatStatus(selectedBooking.status)}</span>
                     </div>
                     <BookingStatusTimeline status={selectedBooking.status} />

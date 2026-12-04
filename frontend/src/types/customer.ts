@@ -2,6 +2,7 @@ import type { BookingStatus } from "./shared";
 
 export type Booking = {
   id: number;
+  accountBookingNumber?: number | null;
   customerId: number;
   workerId: number;
   serviceId: number;
@@ -40,6 +41,7 @@ export type ServiceOption = {
   name: string;
   description?: string | null;
   color?: string;
+  price?: number | null;
 };
 
 export type CustomerProfile = {

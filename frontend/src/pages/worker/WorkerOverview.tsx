@@ -236,7 +236,7 @@ export default function WorkerOverview({
                     </span>
 
                     <span className="text-xs font-medium text-gray-400">
-                      #{booking.id}
+                      #{booking.accountBookingNumber ?? booking.id}
                     </span>
                   </div>
                 </div>

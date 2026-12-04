@@ -427,7 +427,7 @@ function WorkerDashboard() {
         });
   };
 
-  const getCustomerLabel = (booking: Booking) => `Customer #${booking.customerId}`;
+  const getCustomerLabel = (booking: Booking) => booking.customerName || `Customer #${booking.customerId}`;
 
   const navigateToSection = (sectionId: string) => {
     navigate(`/worker/dashboard/${sectionId}`);
@@ -970,7 +970,7 @@ function WorkerDashboard() {
                 </div>
 
                 <div className="mt-5 rounded-xl bg-gray-50 p-4">
-                  <p className="text-sm font-semibold text-gray-900">Booking #{rejectingBooking.id}</p>
+                  <p className="text-sm font-semibold text-gray-900">Booking #{rejectingBooking.accountBookingNumber ?? rejectingBooking.id}</p>
                   <p className="mt-1 text-sm text-gray-600">{rejectingBooking.serviceName} · {rejectingBooking.customerName || `Customer #${rejectingBooking.customerId}`}</p>
                 </div>
 
@@ -1030,7 +1030,7 @@ function WorkerDashboard() {
                 {bookingDetailsLoading ? <p className="py-12 text-center text-sm text-gray-500">Loading booking details...</p> :
                   bookingDetailsError ? <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">{bookingDetailsError}</p> :
                   selectedBooking && <>
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gray-50 p-4"><span className="font-bold text-gray-900">Booking #{selectedBooking.id}</span><span className={`rounded-full px-3 py-1 text-xs font-bold ${getStatusStyle(selectedBooking.status)}`}>{getStatusLabel(selectedBooking.status)}</span></div>
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gray-50 p-4"><span className="font-bold text-gray-900">Booking #{selectedBooking.accountBookingNumber ?? selectedBooking.id}</span><span className={`rounded-full px-3 py-1 text-xs font-bold ${getStatusStyle(selectedBooking.status)}`}>{getStatusLabel(selectedBooking.status)}</span></div>
                     <div className="mt-5 grid gap-4 sm:grid-cols-2">
                       <div><p className="text-xs font-semibold uppercase text-gray-400">Service</p><p className="mt-1 font-semibold text-gray-800">{selectedBooking.serviceName}</p></div>
                       <div><p className="text-xs font-semibold uppercase text-gray-400">Scheduled</p><p className="mt-1 font-semibold text-gray-800">{formatBookingDate(selectedBooking.scheduledAt)} {formatBookingTime(selectedBooking.scheduledAt)}</p></div>
