@@ -1,3 +1,5 @@
+import OrderIdentity from "../components/OrderIdentity";
+import { bookingReference, bookingSchedule } from "../utils/bookingDisplay";
 import { apiError } from "../utils/apiError";
 import { WorkspacePagination } from "../components/WorkspacePagination";
 import { useWorkspacePagination } from "../hooks/useWorkspacePagination";
@@ -37,6 +39,9 @@ interface WorkerBooking {
   customerName?: string | null;
   customerId: number;
   status: BookingStatus;
+  scheduledAt?: string;
+  problemDescription?: string;
+  address?: string;
 }
 
 type BillingStatus =
@@ -367,7 +372,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
     }
   };
 
-  const matchingBookings = acceptedBookings.filter(b => (jobFilter === "ALL" || b.status === jobFilter) && `${b.serviceName} ${b.customerName ?? ""} ${b.accountBookingNumber ?? b.id}`.toLowerCase().includes(billingSearch.trim().toLowerCase()));
+  const matchingBookings = acceptedBookings.filter(b => (jobFilter === "ALL" || b.status === jobFilter) && `${b.serviceName} ${b.customerName ?? ""} ${b.accountBookingNumber ?? b.id} ${bookingReference(b.id)} ${bookingSchedule(b.scheduledAt)} ${b.problemDescription ?? ""} ${b.address ?? ""}`.toLowerCase().includes(billingSearch.trim().toLowerCase())).sort((a,b) => b.id - a.id);
   const pagination = useWorkspacePagination(matchingBookings, jobFilter + "|" + billingSearch);
   return (
     <section className="lw-workspace space-y-5">
@@ -398,7 +403,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
         </div>
       </div>
 
-      <div className="lw-toolbar"><input aria-label="Search billable jobs" placeholder="Search service, customer or booking" value={billingSearch} onChange={e=>setBillingSearch(e.target.value)}/><select aria-label="Job status" value={jobFilter} onChange={e=>setJobFilter(e.target.value)}><option value="ALL">All billable jobs</option><option value="ACCEPTED">Accepted</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option></select></div>
+      <div className="lw-toolbar"><input aria-label="Search billable jobs" placeholder="Search reference, date, service or customer" value={billingSearch} onChange={e=>setBillingSearch(e.target.value)}/><select aria-label="Job status" value={jobFilter} onChange={e=>setJobFilter(e.target.value)}><option value="ALL">All billable jobs</option><option value="ACCEPTED">Accepted</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option></select></div>
       <div className="lw-billing-layout">
       {/* Booking list */}
       {acceptedBookings.length === 0 ? (
@@ -427,48 +432,13 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                 key={booking.id}
                 className={`lw-record rounded-2xl border bg-white p-3 transition ${
                   isSelected
-                    ? "border-emerald-300 shadow-md shadow-blue-900/5"
+                    ? "border-blue-500 ring-2 ring-blue-500"
                     : "border-slate-200 shadow-sm hover:border-slate-300"
                 }`}
               >
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                  <div className="flex min-w-0 items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-600">
-                      <Receipt size={20} />
-                    </div>
-
-                    <div className="min-w-0">
-                      <h3 className="truncate font-bold text-slate-900">
-                        {booking.serviceName}
-                      </h3>
-
-                      <p className="mt-1 text-sm text-slate-500">
-                        {booking.customerName ||
-                          `Customer #${booking.customerId}`}
-                      </p>
-
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-slate-400">
-                          Booking #{booking.accountBookingNumber ?? booking.id}
-                        </span>
-
-                        <span className="h-1 w-1 rounded-full bg-slate-300" />
-
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                            booking.status === "COMPLETED"
-                              ? "bg-blue-50 text-emerald-700"
-                              : booking.status === "IN_PROGRESS"
-                                ? "bg-blue-50 text-blue-700"
-                                : "bg-amber-50 text-amber-700"
-                          }`}
-                        >
-                          {booking.status.replaceAll("_", " ")}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
+                  <OrderIdentity order={booking} worker />
+                  <p className="text-sm font-semibold text-slate-600">Job status: {booking.status.replaceAll("_", " ")}</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -488,7 +458,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                     {isSelected ? (
                       <>
                         <ChevronUp size={17} />
-                        Close bill
+                        Selected · Close bill
                       </>
                     ) : (
                       <>
@@ -536,7 +506,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
               <div>
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
                   <Receipt size={15} />
-                  Booking #{selectedBooking?.accountBookingNumber ?? bill.bookingId}
+                  {bookingReference(bill.bookingId)} · Selected order
                 </div>
 
                 <h3 className="mt-2 text-xl font-bold text-slate-900">
@@ -544,9 +514,11 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
                 </h3>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  {selectedBooking.customerName ||
+                  Customer: {selectedBooking.customerName ||
                     `Customer #${selectedBooking.customerId}`}
                 </p>
+                <p className="mt-1 text-sm text-slate-600">Scheduled: {bookingSchedule(selectedBooking.scheduledAt)}</p>
+                {selectedBooking.problemDescription && <p className="mt-1 break-words text-sm text-slate-500">Job: {selectedBooking.problemDescription}</p>}
               </div>
 
               <span

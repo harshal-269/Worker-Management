@@ -1,3 +1,5 @@
+import OrderIdentity from "../../components/OrderIdentity";
+import { bookingReference, bookingSchedule } from "../../utils/bookingDisplay";
 import { apiError } from "../../utils/apiError";
 import { WorkspacePagination } from "../../components/WorkspacePagination";
 import { useWorkspacePagination } from "../../hooks/useWorkspacePagination";
@@ -13,7 +15,6 @@ import {
   AlertCircle,
   ShieldCheck,
   XCircle,
-  FileText,
   ArrowRight,
 } from "lucide-react";
 import api from "../../api/axios";
@@ -212,7 +213,7 @@ export default function CustomerBills({
     0,
   );
 
-  const matchingBills = visibleBills.filter(({booking,bill}) => (invoiceFilter === "ALL" || bill.billingStatus === invoiceFilter) && `${booking.serviceName} ${booking.workerName ?? ""} ${booking.accountBookingNumber ?? booking.id}`.toLowerCase().includes(invoiceSearch.trim().toLowerCase()));
+  const matchingBills = visibleBills.filter(({booking,bill}) => (invoiceFilter === "ALL" || bill.billingStatus === invoiceFilter) && `${booking.serviceName} ${booking.workerName ?? ""} ${booking.accountBookingNumber ?? booking.id} ${bookingReference(booking.id)} ${bookingSchedule(booking.scheduledAt)} ${booking.problemDescription ?? ""} ${booking.address ?? ""}`.toLowerCase().includes(invoiceSearch.trim().toLowerCase()));
 
   const pagination = useWorkspacePagination(matchingBills, invoiceFilter + "|" + invoiceSearch);
 
@@ -318,7 +319,7 @@ export default function CustomerBills({
       </div>
 
       <div className="lw-toolbar">
-        <input aria-label="Search invoices" placeholder="Search service, worker or booking" value={invoiceSearch} onChange={e=>setInvoiceSearch(e.target.value)} />
+        <input aria-label="Search invoices" placeholder="Search reference, date, service or worker" value={invoiceSearch} onChange={e=>setInvoiceSearch(e.target.value)} />
         <select aria-label="Invoice status" value={invoiceFilter} onChange={e=>setInvoiceFilter(e.target.value)}><option value="ALL">All invoices</option><option value="PENDING_APPROVAL">Awaiting approval</option><option value="APPROVED">Approved</option><option value="REJECTED">Needs revision</option></select>
       </div>
       {/* Loading */}
@@ -362,31 +363,11 @@ export default function CustomerBills({
           {pagination.items.map(({ booking, bill }) => (
             <article
               key={booking.id}
-              className="lw-invoice lw-record overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-none transition duration-200 hover:border-blue-200 hover:shadow-none"
+              className={`lw-invoice lw-record overflow-hidden rounded-2xl border bg-white shadow-none transition ${expandedId === booking.id ? "ring-2 ring-blue-500" : "border-slate-200"}`}
             >
               {/* Bill heading */}
-              <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:p-6">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-emerald-700">
-                    <FileText size={23} />
-                  </div>
-
-                  <div className="min-w-0">
-                    <h3 className="text-lg font-semibold text-slate-900">
-                      {booking.serviceName}
-                    </h3>
-
-                    <p className="mt-1 text-sm text-slate-500">
-                      Booking #{booking.accountBookingNumber ?? booking.id}
-                    </p>
-
-                    <p className="mt-1 text-xs font-medium text-slate-400">
-                      {booking.workerName ||
-                        `Worker #${booking.workerId}`}
-                    </p>
-                  </div>
-                </div>
-
+              <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-4 xl:flex-row xl:items-center">
+                <div className="min-w-0 flex-1"><OrderIdentity order={booking}/></div>
                 <div className="flex flex-wrap items-center gap-3">
                 <span
                   className={`inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ${getStatusStyle(
@@ -401,7 +382,7 @@ export default function CustomerBills({
                     <Clock size={14} />
                   )}
 
-                  {formatStatus(bill.billingStatus)}
+                  Invoice: {formatStatus(bill.billingStatus)}
                 </span>
                 <strong className="text-sm tabular-nums">{currency(bill.totalAmount)}</strong>
                 <button type="button" className="lw-secondary" aria-expanded={expandedId === booking.id} onClick={()=>setExpandedId(expandedId === booking.id ? null : booking.id)}>{expandedId === booking.id ? "Close invoice" : bill.billingStatus === "PENDING_APPROVAL" ? "Review & approve" : bill.billingStatus === "APPROVED" ? "View invoice & payment" : "View invoice"}</button>

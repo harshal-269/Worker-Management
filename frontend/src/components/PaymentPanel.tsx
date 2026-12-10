@@ -1,3 +1,4 @@
+import { bookingReference } from "../utils/bookingDisplay";
 import {
   downloadInvoice,
   downloadReceipt,
@@ -247,7 +248,7 @@ export default function PaymentPanel({
             </h3>
 
             <p className="text-xs text-slate-500">
-              Booking #{bookingId} · Test mode
+              {bookingReference(bookingId)} · Test mode
             </p>
           </div>
 
@@ -552,7 +553,7 @@ export function PaymentHistory() {
     .filter(
       (p) =>
         (filter === "ALL" || p.status === filter) &&
-        `${p.bookingId} ${p.reference} ${method(p)}`
+        `${bookingReference(p.bookingId)} ${p.bookingId} ${p.reference} ${method(p)}`
           .toLowerCase()
           .includes(query.toLowerCase())
     )
@@ -777,7 +778,7 @@ export function PaymentHistory() {
                   >
 
                     <td className="p-3 font-semibold">
-                      #{p.bookingId}
+                      {bookingReference(p.bookingId)}
                     </td>
 
                     <td className="p-3">

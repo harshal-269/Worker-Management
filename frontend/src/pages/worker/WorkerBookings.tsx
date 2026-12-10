@@ -1,3 +1,4 @@
+import { bookingReference } from "../../utils/bookingDisplay";
 import Pagination from "../../components/ui/Pagination";
 import { pageIndex } from "../../utils/pageIndex";
 import { Skeleton } from "../../components/ui/Primitives";
@@ -216,20 +217,21 @@ export default function WorkerBookings({
                 <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
                   <div className="flex min-w-0 items-start gap-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm font-semibold text-emerald-700">
-                      C{booking.customerId}
+                      {(booking.customerName || "Customer").split(/\s+/).slice(0,2).map(n=>n[0]).join("").toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-bold text-gray-900">
-                          {getCustomerLabel(booking)}
+                          Customer: {getCustomerLabel(booking)}
                         </h3>
                         <span className="text-xs text-gray-400">
-                          Booking #{booking.accountBookingNumber ?? booking.id}
+                          {bookingReference(booking.id)}
                         </span>
                       </div>
                       <p className="mt-1 font-medium text-emerald-700">
                         {booking.serviceName}
                       </p>
+                      <p className="mt-2 whitespace-pre-wrap break-words text-sm text-gray-700">Requested work: {booking.problemDescription || "No description provided"}</p>
                       <div className="mt-3 flex flex-col gap-2 text-xs text-gray-500 sm:flex-row sm:flex-wrap sm:gap-x-5">
                         <span className="flex items-center gap-1.5">
                           <CalendarDays size={14} />

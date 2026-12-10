@@ -1,3 +1,4 @@
+import { bookingReference } from "../../utils/bookingDisplay";
 import { useState } from "react";
 import Pagination from "../../components/ui/Pagination";
 import { pageIndex } from "../../utils/pageIndex";
@@ -320,17 +321,8 @@ export default function CustomerBookings(props: Props) {
                       </span>
                     </div>
 
-                    <p className="mt-2 text-sm text-slate-500">
-                      Booking{" "}
-                      <span className="font-bold text-slate-700">
-                        #{booking.accountBookingNumber ?? booking.id}
-                      </span>
-                      <span className="mx-2 text-slate-300">•</span>
-                      Worker{" "}
-                      <span className="font-bold text-slate-700">
-                        #{booking.workerId}
-                      </span>
-                    </p>
+                    <p className="mt-2 text-sm font-semibold text-blue-700">{bookingReference(booking.id)}</p>
+                    <p className="mt-1 text-sm text-slate-700">Assigned worker: <strong>{booking.workerName || "Name unavailable"}</strong></p>
                   </div>
 
                   {(booking.status === "PENDING" ||
