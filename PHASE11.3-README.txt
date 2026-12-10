@@ -1,0 +1,1 @@
+Phase 11.3 incremental patch. Requires Phase 11.2. Pending invoices always show breakdown and approval actions. Existing APIs unchanged. Run npm run build and test locally. Syntax checked only; no browser or runtime verification.

@@ -15,6 +15,14 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatus(org.springframework.web.server.ResponseStatusException exception) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", exception.getStatusCode().value());
+        response.put("message", exception.getReason() == null ? "Request rejected" : exception.getReason());
+        return ResponseEntity.status(exception.getStatusCode()).body(response);
+    }
+
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalStateException(
             IllegalStateException exception) {

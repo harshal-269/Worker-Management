@@ -342,3 +342,44 @@ button:not(:disabled),a { -webkit-tap-highlight-color:transparent; }
   .pm-hero h1 { font-size: clamp(36px, 12vw, 48px); }
   .lw-studio .studio-metrics strong { font-size: 24px; }
 }
+
+/* Booking and billing workspace: scoped to operational pages. */
+.lw-workspace { min-width:0; }
+.lw-workspace .studio-intro { padding:20px 24px!important; }
+.lw-workspace .studio-intro h2 { font-size:26px; }
+.lw-workspace .studio-intro .studio-intro-ink { color:var(--lw-ink); }
+.lw-record-list { display:grid; gap:10px; }
+.lw-record { border-radius:10px!important; box-shadow:none!important; min-width:0; }
+.lw-record h3 { font-size:16px; letter-spacing:-.015em; }
+.lw-record-meta > div { padding:10px 12px; border-radius:8px; }
+.lw-record-actions { justify-content:flex-end; }
+.lw-toolbar { display:flex; flex-wrap:wrap; gap:10px; padding:12px; background:var(--lw-surface); border:1px solid var(--lw-border); border-radius:10px; }
+.lw-toolbar input,.lw-toolbar select { min-width:0; padding:10px 12px; border:1px solid var(--lw-border); border-radius:7px; background:var(--lw-surface); color:var(--lw-ink); font-size:14px; }
+.lw-toolbar input { flex:1 1 220px; }
+.lw-secondary { border:1px solid var(--lw-border); border-radius:7px; padding:8px 12px; font-size:13px; font-weight:600; color:var(--lw-ink); background:var(--lw-surface); }
+.lw-secondary:hover { background:var(--lw-canvas); }
+.lw-empty { padding:28px 16px; text-align:center; border:1px dashed var(--lw-border); border-radius:10px; color:var(--lw-muted); font-size:14px; }
+.lw-billing-layout { display:grid; gap:16px; align-items:start; }
+.lw-billing-list { min-width:0; }
+.lw-payment { border-radius:10px!important; }
+@media(min-width:1100px) { .lw-billing-layout { grid-template-columns:minmax(240px, .85fr) minmax(0, 1.6fr); } .lw-billing-list .lw-record > div { flex-direction:column; align-items:stretch; } }
+@media(max-width:640px) { .lw-toolbar select { width:100%; } .lw-workspace .studio-intro { padding:16px!important; } }
+
+/* Phase 11.3: consistent operational workspace surfaces. */
+.lw-workspace .studio-intro { background:var(--lw-surface)!important; border:1px solid var(--lw-border); color:var(--lw-ink)!important; }
+.lw-workspace .studio-intro > .pointer-events-none { display:none; }
+.lw-workspace .studio-intro .studio-intro-line { border-color:var(--lw-border)!important; }
+.lw-workspace .studio-intro .studio-intro-soft { background:var(--lw-canvas)!important; }
+.lw-workspace .studio-intro .studio-intro-ink { color:var(--lw-ink)!important; }
+.lw-workspace .lw-record { background:var(--lw-surface); border:1px solid var(--lw-border); border-radius:14px!important; }
+.lw-workspace .lw-record-list { gap:16px; }
+.lw-workspace .lw-record-actions { padding-top:16px; gap:10px; }
+.lw-workspace .lw-record-meta > div { background:var(--lw-canvas); border:1px solid var(--lw-border); }
+.lw-workspace .lw-toolbar { padding:14px; border-radius:12px; }
+.lw-workspace .lw-toolbar input,.lw-workspace .lw-toolbar select { min-height:42px; }
+.lw-invoice [hidden] { display:none!important; }
+.lw-review-note { margin-top:20px; padding:14px 16px; border:1px solid var(--lw-border); border-left:3px solid #d97706; border-radius:8px; background:var(--lw-canvas); color:var(--lw-ink); font-size:14px; }
+.lw-review-note p { margin-top:4px; color:var(--lw-muted); }
+.lw-billing-detail { min-width:0; }
+.lw-workspace .lw-payment { background:var(--lw-surface); border-color:var(--lw-border); }
+@media(max-width:640px) { .lw-workspace .lw-record-actions > button { flex:1 1 auto; } }

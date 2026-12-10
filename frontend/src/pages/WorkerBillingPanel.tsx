@@ -1,3 +1,5 @@
+import { WorkspacePagination, useWorkspacePagination } from "../components/WorkspacePagination";
+import PaymentPanel from "../components/PaymentPanel";
 
 import { useState, type FormEvent } from "react";
 import api from "../api/axios";
@@ -114,6 +116,8 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
     useState<number | null>(null);
 
   const [showChargeForm, setShowChargeForm] = useState(false);
+  const [billingSearch,setBillingSearch] = useState("");
+  const [jobFilter,setJobFilter] = useState("ALL");
 
   const acceptedBookings = bookings.filter(
     (booking) =>
@@ -361,8 +365,10 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
     }
   };
 
+  const matchingBookings = acceptedBookings.filter(b => (jobFilter === "ALL" || b.status === jobFilter) && `${b.serviceName} ${b.customerName ?? ""} ${b.accountBookingNumber ?? b.id}`.toLowerCase().includes(billingSearch.trim().toLowerCase()));
+  const pagination = useWorkspacePagination(matchingBookings, jobFilter + "|" + billingSearch);
   return (
-    <section className="mt-8 space-y-6">
+    <section className="lw-workspace space-y-5">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -390,6 +396,8 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
         </div>
       </div>
 
+      <div className="lw-toolbar"><input aria-label="Search billable jobs" placeholder="Search service, customer or booking" value={billingSearch} onChange={e=>setBillingSearch(e.target.value)}/><select aria-label="Job status" value={jobFilter} onChange={e=>setJobFilter(e.target.value)}><option value="ALL">All billable jobs</option><option value="ACCEPTED">Accepted</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option></select></div>
+      <div className="lw-billing-layout">
       {/* Booking list */}
       {acceptedBookings.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center">
@@ -407,14 +415,15 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
           </p>
         </div>
       ) : (
-        <div className="grid gap-4">
-          {acceptedBookings.map((booking) => {
+        <div className="lw-billing-list grid gap-2">
+          {matchingBookings.length === 0 && <p className="lw-empty">No matching jobs.</p>}
+          {pagination.items.map((booking) => {
             const isSelected = selectedBookingId === booking.id;
 
             return (
               <div
                 key={booking.id}
-                className={`rounded-2xl border bg-white p-5 transition ${
+                className={`lw-record rounded-2xl border bg-white p-3 transition ${
                   isSelected
                     ? "border-emerald-300 shadow-md shadow-blue-900/5"
                     : "border-slate-200 shadow-sm hover:border-slate-300"
@@ -490,9 +499,13 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
               </div>
             );
           })}
+          <WorkspacePagination {...pagination} />
         </div>
       )}
 
+      <div className="lw-billing-detail min-w-0 space-y-4">
+      {selectedBookingId !== null && !loading && <button type="button" className="lw-secondary" disabled={saving} onClick={()=>void loadBill(selectedBookingId)}>Refresh invoice status</button>}
+      {!selectedBookingId && !loading && <div className="lw-empty">Select a job to review charges, prepare its invoice and manage payment.</div>}
       {/* Loading */}
       {loading && (
         <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white py-12 text-sm font-medium text-slate-500">
@@ -893,6 +906,7 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
               </div>
             )}
 
+            {bill.billingStatus === "APPROVED" && <PaymentPanel key={bill.bookingId} bookingId={bill.bookingId} total={bill.totalAmount} worker />}
             {/* Submit bill */}
             {isEditable && (
               <div className="flex flex-col justify-between gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center">
@@ -947,6 +961,8 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
           </div>
         </div>
       )}
+      </div>
+      </div>
     </section>
   );
 }

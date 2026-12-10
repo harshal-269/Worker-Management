@@ -72,7 +72,7 @@ export default function WorkerBookings({
   const completedCount = bookings.filter((b) => b.status === "COMPLETED").length;
 
   return (
-    <section id="bookings" className="space-y-7 scroll-mt-28">
+    <section id="bookings" className="lw-workspace space-y-5 scroll-mt-28">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
@@ -210,7 +210,7 @@ export default function WorkerBookings({
             {visibleBookings.map((booking) => (
               <article
                 key={booking.id}
-                className="p-4 transition hover:bg-gray-50/60"
+                className="lw-record p-4 transition hover:bg-gray-50/60"
               >
                 <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
                   <div className="flex min-w-0 items-start gap-3">
@@ -262,7 +262,7 @@ export default function WorkerBookings({
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
+                <div className="lw-record-actions mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
                   {booking.status === "PENDING" ? (
                     <>
                       <button

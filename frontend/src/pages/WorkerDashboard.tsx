@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import api from "../api/axios";
 import { Skeleton, SuccessNotice } from "../components/ui/Primitives";
 import { useWorkerServices } from "../hooks/useWorkerServices";
@@ -328,7 +329,7 @@ function WorkerDashboard() {
       }
     } catch (error) {
       console.error(`Unable to ${action} booking:`, error);
-      setBookingsError(`Unable to ${action} booking. Please try again.`);
+      setBookingsError(isAxiosError(error) && typeof error.response?.data?.message === "string" ? error.response.data.message : `Unable to ${action} booking. Please try again.`);
     } finally {
       setBookingActionLoading(null);
     }

@@ -1,3 +1,5 @@
+import { WorkspacePagination, useWorkspacePagination } from "../../components/WorkspacePagination";
+import PaymentPanel from "../../components/PaymentPanel";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -67,6 +69,9 @@ export default function CustomerBills({
   >(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [actionError, setActionError] = useState("");
+  const [invoiceFilter, setInvoiceFilter] = useState("ALL");
+  const [invoiceSearch, setInvoiceSearch] = useState("");
+  const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const eligibleBookings = useMemo(
     () => bookings.filter((booking) => booking.status === "COMPLETED"),
@@ -102,6 +107,7 @@ export default function CustomerBills({
       }
 
       setBills(nextBills);
+      if (results.some(result => result === null)) setError("Some bills could not be loaded. Refresh to try again.");
     } catch (requestError) {
       console.error("Unable to load customer bills:", requestError);
       setError("Unable to load bills. Please refresh and try again.");
@@ -174,7 +180,8 @@ export default function CustomerBills({
       booking,
       bill: bills[booking.id],
     }))
-    .filter(({ bill }) => bill && bill.billingStatus !== "DRAFT");
+    .filter(({ bill }) => bill && bill.billingStatus !== "DRAFT" && bill.billingStatus !== null)
+    .sort((a,b) => Number(b.bill.billingStatus === "PENDING_APPROVAL") - Number(a.bill.billingStatus === "PENDING_APPROVAL") || b.booking.id - a.booking.id);
 
   const getStatusStyle = (status: CustomerBillStatus | null) => {
     switch (status) {
@@ -202,8 +209,12 @@ export default function CustomerBills({
     0,
   );
 
+  const matchingBills = visibleBills.filter(({booking,bill}) => (invoiceFilter === "ALL" || bill.billingStatus === invoiceFilter) && `${booking.serviceName} ${booking.workerName ?? ""} ${booking.accountBookingNumber ?? booking.id}`.toLowerCase().includes(invoiceSearch.trim().toLowerCase()));
+
+  const pagination = useWorkspacePagination(matchingBills, invoiceFilter + "|" + invoiceSearch);
+
   return (
-    <div id="my-bills" className="scroll-mt-24 space-y-6">
+    <div id="my-bills" className="lw-workspace scroll-mt-24 space-y-5">
       {/* Header */}
       <section className="studio-intro relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 studio-intro-ink shadow-none shadow-blue-900/10 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
@@ -303,6 +314,10 @@ export default function CustomerBills({
         </span>
       </div>
 
+      <div className="lw-toolbar">
+        <input aria-label="Search invoices" placeholder="Search service, worker or booking" value={invoiceSearch} onChange={e=>setInvoiceSearch(e.target.value)} />
+        <select aria-label="Invoice status" value={invoiceFilter} onChange={e=>setInvoiceFilter(e.target.value)}><option value="ALL">All invoices</option><option value="PENDING_APPROVAL">Awaiting approval</option><option value="APPROVED">Approved</option><option value="REJECTED">Needs revision</option></select>
+      </div>
       {/* Loading */}
       {loading && visibleBills.length === 0 ? (
         <div className="space-y-4">
@@ -339,11 +354,12 @@ export default function CustomerBills({
         </div>
       ) : (
         /* Bill cards */
-        <div className="space-y-5">
-          {visibleBills.map(({ booking, bill }) => (
+        <div className="lw-record-list">
+          {matchingBills.length === 0 && <p className="lw-empty">No invoices match your filters.</p>}
+          {pagination.items.map(({ booking, bill }) => (
             <article
               key={booking.id}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-none transition duration-200 hover:border-blue-200 hover:shadow-none"
+              className="lw-invoice lw-record overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-none transition duration-200 hover:border-blue-200 hover:shadow-none"
             >
               {/* Bill heading */}
               <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:p-6">
@@ -368,6 +384,7 @@ export default function CustomerBills({
                   </div>
                 </div>
 
+                <div className="flex flex-wrap items-center gap-3">
                 <span
                   className={`inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ${getStatusStyle(
                     bill.billingStatus,
@@ -383,10 +400,13 @@ export default function CustomerBills({
 
                   {formatStatus(bill.billingStatus)}
                 </span>
+                <strong className="text-sm tabular-nums">{currency(bill.totalAmount)}</strong>
+                <button type="button" className="lw-secondary" aria-expanded={expandedId === booking.id} onClick={()=>setExpandedId(expandedId === booking.id ? null : booking.id)}>{expandedId === booking.id ? "Close invoice" : bill.billingStatus === "PENDING_APPROVAL" ? "Review & approve" : bill.billingStatus === "APPROVED" ? "View invoice & payment" : "View invoice"}</button>
+                </div>
               </div>
 
               {/* Bill breakdown */}
-              <div className="p-5 sm:p-6">
+              {expandedId === booking.id && <div className="p-5 sm:p-6">
                 <div className="mb-4 flex items-center gap-2">
                   <Receipt size={17} className="text-emerald-700" />
                   <h4 className="text-sm font-semibold text-slate-800">
@@ -478,6 +498,7 @@ export default function CustomerBills({
                   )}
 
                 {/* Approval actions */}
+                {bill.billingStatus === "PENDING_APPROVAL" && <div className="lw-review-note"><strong>Action required</strong><p>Review the itemized charges above. Approve to unlock payment, or request a correction.</p></div>}
                 {bill.billingStatus === "PENDING_APPROVAL" && (
                   <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
                     <button
@@ -491,7 +512,7 @@ export default function CustomerBills({
                       className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <XCircle size={16} />
-                      Reject bill
+                      Request correction
                     </button>
 
                     <button
@@ -518,6 +539,7 @@ export default function CustomerBills({
                   </div>
                 )}
 
+                {bill.billingStatus === "APPROVED" && <PaymentPanel key={booking.id} bookingId={booking.id} total={bill.totalAmount} />}
                 {/* Approved message */}
                 {bill.billingStatus === "APPROVED" && (
                   <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-100 bg-blue-50 p-4">
@@ -530,15 +552,15 @@ export default function CustomerBills({
                         Bill approved successfully
                       </p>
                       <p className="mt-1 text-xs leading-5 text-emerald-700">
-                        You approved this final bill. Payment can be
-                        handled separately.
+                        Your invoice is approved. Manage its payment above.
                       </p>
                     </div>
                   </div>
                 )}
-              </div>
+              </div>}
             </article>
           ))}
+          <WorkspacePagination {...pagination} />
         </div>
       )}
 
