@@ -1,3 +1,4 @@
+import { apiError } from "../../utils/apiError";
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
 
@@ -16,7 +17,7 @@ import {
   LockKeyhole,
 } from "lucide-react";
 
-type Props = Record<string, any>;
+type Props = ReturnType<typeof import("../../hooks/useCustomerProfile").useCustomerProfile> & { initials: (name: string) => string };
 
 export default function CustomerProfile(props: Props) {
   const {
@@ -41,11 +42,13 @@ export default function CustomerProfile(props: Props) {
   const [photoError, setPhotoError] = useState("");
   useEffect(() => {
     let active = true; let url: string | undefined;
+    const initial = window.setTimeout(() => {
     setPhoto(null);
     if (customerProfile?.profileImage) api.get<Blob>(customerProfile.profileImage.replace(/^\/api/, ""), {responseType:"blob"}).then(r => {
       if (active) { url = URL.createObjectURL(r.data); setPhoto(url); }
     }).catch(() => { if (active) setPhotoError("Could not load profile photo."); });
-    return () => { active = false; if (url) URL.revokeObjectURL(url); };
+    }, 0);
+    return () => { window.clearTimeout(initial); active = false; if (url) URL.revokeObjectURL(url); };
   }, [customerProfile?.profileImage]);
   async function changePhoto(file?: File) {
     setPhotoBusy(true); setPhotoError("");
@@ -56,7 +59,7 @@ export default function CustomerProfile(props: Props) {
         await api.post("/images/upload/customer/me",data);
       } else await api.delete("/images/customer/me");
       await loadCustomerProfile();
-    } catch (e: any) { setPhotoError(e?.response?.data?.message || e?.message || "Photo update failed."); }
+    } catch (e: unknown) { setPhotoError(apiError(e) || (e instanceof Error ? e.message : undefined) || "Photo update failed."); }
     finally { setPhotoBusy(false); }
   }
   return (

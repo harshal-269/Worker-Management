@@ -1,7 +1,5 @@
+import { pageIndex } from "../../utils/pageIndex";
 type Props = { page: number; total: number; size: number; onChange: (page: number) => void };
-export function pageIndex(page: number, total: number, size: number) {
-  return Math.max(0, Math.min(page, Math.ceil(total / size) - 1));
-}
 export default function Pagination({page,total,size,onChange}: Props) {
   const current = pageIndex(page,total,size);
   const pages = Math.ceil(total / size);

@@ -1,3 +1,6 @@
+import {  WorkspacePagination } from "../components/WorkspacePagination";
+import { useWorkspacePagination } from "../hooks/useWorkspacePagination";
+import { PaymentHistory } from "../components/PaymentPanel";
 import AdminServices from "./AdminServices";
 import api from "../api/axios";
 import BrandMark from "../components/BrandMark";
@@ -55,6 +58,7 @@ const navigation = [
   { label: "Workers", icon: BriefcaseBusiness, id: "workers" },
   { label: "Services", icon: Wrench, id: "services" },
   { label: "Bookings", icon: ClipboardList, id: "bookings" },
+  { label: "Payments", icon: IndianRupee, id: "payments" },
 ];
 
 function AdminDashboard() {
@@ -79,13 +83,15 @@ function AdminDashboard() {
   const [reload, setReload] = useState(0);
   useEffect(() => {
     let cancelled = false;
+    const initial = window.setTimeout(() => {
     setLoading(true); setError("");
     api.get<Overview>("/admin/overview").then(({data}) => {
       if (cancelled) return;
       setCustomers(data.customers); setWorkerList(data.workers); setBookingList(data.bookings);
     }).catch(() => { if (!cancelled) setError("Unable to load admin records. Check your connection and permissions."); })
       .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+    }, 0);
+    return () => { window.clearTimeout(initial); cancelled = true; };
   }, [reload]);
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -140,6 +146,7 @@ function AdminDashboard() {
     const query = bookingSearch.toLowerCase();
 
     return (
+      String(booking.id).includes(query) ||
       booking.customer.toLowerCase().includes(query) ||
       booking.worker.toLowerCase().includes(query) ||
       booking.service.toLowerCase().includes(query) ||
@@ -147,6 +154,9 @@ function AdminDashboard() {
     );
   });
 
+  const customersPage = useWorkspacePagination(filteredCustomers, customerSearch);
+  const workersPage = useWorkspacePagination(filteredWorkers, workerSearch);
+  const bookingsPage = useWorkspacePagination(filteredBookings, bookingSearch);
   const statusStyle = (status: string) => {
     switch (status) {
       case "Available":
@@ -439,7 +449,7 @@ function AdminDashboard() {
                   </thead>
 
                   <tbody className="divide-y divide-gray-100">
-                    {filteredCustomers.map((customer) => (
+                    {customersPage.items.map((customer) => (
                       <tr key={customer.id} className="hover:bg-gray-50">
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
@@ -493,6 +503,7 @@ function AdminDashboard() {
                   </tbody>
                 </table>
               </div>
+              <WorkspacePagination {...customersPage} />
             </div>
           </section>
 
@@ -548,7 +559,7 @@ function AdminDashboard() {
                   </thead>
 
                   <tbody className="divide-y divide-gray-100">
-                    {filteredWorkers.map((worker) => (
+                    {workersPage.items.map((worker) => (
                       <tr key={worker.id} className="hover:bg-gray-50">
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-3">
@@ -620,10 +631,11 @@ function AdminDashboard() {
                   </tbody>
                 </table>
               </div>
+              <WorkspacePagination {...workersPage} />
             </div>
 
             <p className="mt-3 text-xs text-gray-400">
-              Availability is not an approval or suspension status. Administrative moderation is not implemented yet.
+              Availability is not an approval or suspension status. Use the approval controls to approve, suspend or reactivate workers.
             </p>
           </section>
 
@@ -681,7 +693,7 @@ function AdminDashboard() {
                   </thead>
 
                   <tbody className="divide-y divide-gray-100">
-                    {filteredBookings.map((booking) => (
+                    {bookingsPage.items.map((booking) => (
                       <tr key={booking.id} className="hover:bg-gray-50">
                         <td className="px-5 py-5 text-sm font-semibold text-gray-800">
                           #{booking.id}
@@ -729,6 +741,7 @@ function AdminDashboard() {
                   </tbody>
                 </table>
               </div>
+              <WorkspacePagination {...bookingsPage} />
             </div>
 
             <p className="mt-3 text-xs text-gray-400">
@@ -738,6 +751,7 @@ function AdminDashboard() {
 
           </div>
           {activeSection === "services" && <AdminServices />}
+          {activeSection === "payments" && <PaymentHistory />}
           <footer className="border-t border-gray-200 py-6 text-center text-sm text-gray-500">
             © 2026 LocalWorker. Administration Dashboard.
             <p className="mt-2 text-xs text-gray-400">

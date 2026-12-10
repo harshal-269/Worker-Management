@@ -1,3 +1,5 @@
+import { apiError } from "../utils/apiError";
+import { isAxiosError } from "axios";
 import api from "../api/axios";
 import { Skeleton, SuccessNotice } from "../components/ui/Primitives";
 import { useWorkerServices } from "../hooks/useWorkerServices";
@@ -42,7 +44,7 @@ const WorkerServices = lazy(() => import("./worker/WorkerServices"));
 
 
 function WorkerDashboard() {
-  const { bookings, setBookings, bookingsLoading, bookingsError, setBookingsError, bookingRevision } = useWorkerBookings();
+  const { bookings, setBookings, bookingsLoading, bookingsError, setBookingsError, bookingRevision: bookingRevisionRef } = useWorkerBookings();
   const location = useLocation();
   const navigate = useNavigate();
   const routeSection = location.pathname.split("/").filter(Boolean).pop() || "overview";
@@ -205,10 +207,10 @@ function WorkerDashboard() {
       setIsAvailable(response.data.available);
       setProfileSuccess("Profile updated successfully.");
       setShowEditProfile(false);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Unable to update worker profile:", error);
       setProfileError(
-        error.response?.data?.message ||
+        apiError(error) ||
           "Unable to update your profile. Please check your details and try again.",
       );
     } finally {
@@ -225,7 +227,7 @@ function WorkerDashboard() {
       setProfileImageUrl(current => { if (current) URL.revokeObjectURL(current); return null; });
       setWorker(current => current ? {...current, profileImage: null} : current);
       setImageSuccess("Profile picture removed.");
-    } catch (error: any) { setImageError(error?.response?.data?.message || "Could not remove profile picture."); }
+    } catch (error: unknown) { setImageError(apiError(error) || "Could not remove profile picture."); }
     finally { setImageUploading(false); }
   };
   const handleProfileImageSelection = async (
@@ -276,10 +278,10 @@ function WorkerDashboard() {
       );
 
       setImageSuccess("Profile picture updated successfully.");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Unable to upload profile image:", error);
       setImageError(
-        error.response?.data?.message ||
+        apiError(error) ||
           "Unable to upload your profile picture. Please try again.",
       );
     } finally {
@@ -317,7 +319,7 @@ function WorkerDashboard() {
       setBookingActionLoading(bookingId);
       setBookingsError("");
       const response = await workerApi.updateBookingStatus(bookingId, action);
-      bookingRevision.current += 1;
+      bookingRevisionRef.current += 1;
       setBookings((currentBookings) =>
         currentBookings.map((booking) =>
           booking.id === bookingId ? response.data : booking,
@@ -328,7 +330,7 @@ function WorkerDashboard() {
       }
     } catch (error) {
       console.error(`Unable to ${action} booking:`, error);
-      setBookingsError(`Unable to ${action} booking. Please try again.`);
+      setBookingsError(isAxiosError(error) && typeof error.response?.data?.message === "string" ? error.response.data.message : `Unable to ${action} booking. Please try again.`);
     } finally {
       setBookingActionLoading(null);
     }
@@ -372,7 +374,7 @@ function WorkerDashboard() {
       const response = await workerApi.rejectBooking(bookingId, { reason },
       );
 
-      bookingRevision.current += 1;
+      bookingRevisionRef.current += 1;
       setBookings((currentBookings) =>
         currentBookings.map((booking) =>
           booking.id === bookingId ? response.data : booking,
@@ -385,10 +387,10 @@ function WorkerDashboard() {
 
       setRejectingBooking(null);
       setRejectionReason("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Unable to reject booking:", error);
       setRejectionError(
-        error.response?.data?.message ||
+        apiError(error) ||
           "Unable to reject this booking. Please try again.",
       );
     } finally {
@@ -467,7 +469,7 @@ function WorkerDashboard() {
   const getStatusLabel = (status: BookingStatus) =>
     status.replaceAll("_", " ");
 
-  const ProfileAvatar = ({
+  const renderProfileAvatar = ({
     size = "h-11 w-11",
   }: {
     size?: string;
@@ -515,7 +517,7 @@ function WorkerDashboard() {
       basePath="/worker/dashboard"
       userName={workerLoading ? "Loading profile..." : workerName}
       roleLabel="Service Professional"
-      userAvatar={<ProfileAvatar />}
+      userAvatar={renderProfileAvatar({})}
     >
       <div className="space-y-8">
           {/* Loading and error messages */}

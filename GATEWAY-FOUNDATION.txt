@@ -1,0 +1,6 @@
+LocalWorker gateway foundation — incremental patch
+Apply after LocalWorker-Payment-Upgrade.zip. Three replacement files.
+Adds authenticated, booking-scoped gateway availability endpoint and a noninteractive availability notice. Existing payment transitions remain unchanged. No live or test Razorpay SDK, orders, checkout, webhook or settlement processing is implemented. No credentials required.
+Backend: .\mvnw.cmd clean package -DskipTests, then run existing local configuration.
+Frontend: npm run build; npm run dev.
+Check customer/worker/admin ownership on GET /api/payments/{id}/gateway; unrelated users must receive 403. Verify existing demo and cash flows still work.

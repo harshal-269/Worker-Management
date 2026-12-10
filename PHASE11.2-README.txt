@@ -1,0 +1,1 @@
+Cumulative Phase 11/11.1/11.2 patch. Extract at repository root. UI changes: searchable invoice list with expandable details, worker billing master/detail workspace, compact booking cards and scoped theme styling. No new backend logic beyond prior patches. Test mode only. Build and browser regression tests required.

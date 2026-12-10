@@ -1,5 +1,6 @@
 import { useState } from "react";
-import Pagination, { pageIndex } from "../../components/ui/Pagination";
+import Pagination from "../../components/ui/Pagination";
+import { pageIndex } from "../../utils/pageIndex";
 import { Skeleton } from "../../components/ui/Primitives";
 
 import {
@@ -91,7 +92,7 @@ export default function CustomerBookings(props: Props) {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="lw-workspace space-y-5">
       {/* Page heading */}
       <section className="studio-intro relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 studio-intro-ink shadow-none shadow-blue-900/10 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
@@ -293,11 +294,11 @@ export default function CustomerBookings(props: Props) {
         </div>
       ) : (
         /* Booking cards */
-        <div className="space-y-4">
+        <div className="lw-record-list">
           {visibleBookings.map((booking) => (
             <article
               key={booking.id}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-none transition duration-200 hover:border-blue-200 hover:shadow-none"
+              className="lw-record group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-none transition duration-200 hover:border-blue-200 hover:shadow-none"
             >
               <div className="p-4 sm:p-4">
                 {/* Booking title and actions */}
@@ -353,7 +354,7 @@ export default function CustomerBookings(props: Props) {
                 </div>
 
                 {/* Booking information */}
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <div className="lw-record-meta mt-4 grid gap-3 sm:grid-cols-2">
                   <div className="flex min-w-0 items-start gap-3 rounded-xl bg-slate-50 p-4">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-none">
                       <Clock size={17} />
@@ -395,7 +396,7 @@ export default function CustomerBookings(props: Props) {
                 )}
 
                 {/* Booking actions */}
-                <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
+                <div className="lw-record-actions mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
                   {booking.status === "COMPLETED" &&
                     (myReviews.some(
                       (review) => review.bookingId === booking.id,

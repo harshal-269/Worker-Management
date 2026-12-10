@@ -1,4 +1,3 @@
-
 import { Skeleton } from "./components/ui/Primitives";
 import {
   ThemeProvider,
@@ -29,9 +28,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 // ================================
 
 const Home = lazy(() => import("./pages/Home"));
-
 const Login = lazy(() => import("./pages/Login"));
-
 const Register = lazy(() => import("./pages/Register"));
 
 const ForgotPassword = lazy(
@@ -93,7 +90,6 @@ function PageLoader({
 // AUTHENTICATION INITIALIZATION
 // ================================
 
-// Share one refresh request across StrictMode executions.
 let sessionRestorePromise: Promise<void> | null = null;
 
 function AuthInitializer({
@@ -106,7 +102,6 @@ function AuthInitializer({
   useEffect(() => {
     if (!sessionRestorePromise) {
       sessionRestorePromise = (async () => {
-        // Existing access token: no restoration needed.
         if (sessionStorage.getItem("token")) {
           return;
         }
@@ -229,9 +224,7 @@ function App() {
           <Suspense fallback={<PageLoader />}>
             <Routes>
 
-              {/* =========================
-                  PUBLIC ROUTES
-              ========================= */}
+              {/* PUBLIC ROUTES */}
 
               <Route path="/" element={<Home />} />
 
@@ -250,9 +243,7 @@ function App() {
                 element={<ForgotPassword />}
               />
 
-              {/* =========================
-                  GOOGLE OAUTH ROUTES
-              ========================= */}
+              {/* GOOGLE OAUTH ROUTES */}
 
               <Route
                 path="/oauth2/callback"
@@ -264,9 +255,7 @@ function App() {
                 element={<SelectRole />}
               />
 
-              {/* =========================
-                  PROTECTED CUSTOMER ROUTE
-              ========================= */}
+              {/* CUSTOMER DASHBOARD */}
 
               <Route
                 path="/customer/dashboard/*"
@@ -277,9 +266,7 @@ function App() {
                 }
               />
 
-              {/* =========================
-                  PROTECTED WORKER ROUTE
-              ========================= */}
+              {/* WORKER DASHBOARD */}
 
               <Route
                 path="/worker/dashboard/*"
@@ -290,9 +277,7 @@ function App() {
                 }
               />
 
-              {/* =========================
-                  PROTECTED ADMIN ROUTE
-              ========================= */}
+              {/* ADMIN DASHBOARD */}
 
               <Route
                 path="/admin/dashboard"
@@ -303,9 +288,7 @@ function App() {
                 }
               />
 
-              {/* =========================
-                  FALLBACK ROUTE
-              ========================= */}
+              {/* FALLBACK ROUTE */}
 
               <Route
                 path="*"

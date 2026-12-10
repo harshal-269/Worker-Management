@@ -10,9 +10,7 @@ import {
   Clock3,
 } from "lucide-react";
 
-type Props = Record<string, any>;
-
-export default function CustomerSettings(_props: Props) {
+export default function CustomerSettings() {
   const settingsSections = [
     {
       icon: UserRound,

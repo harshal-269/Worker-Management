@@ -5,7 +5,10 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "app_notifications")
+@Table(name = "app_notifications", indexes = {
+    @Index(name = "idx_lw_notification_user_created", columnList = "user_id,created_at"),
+    @Index(name = "idx_lw_notification_user_read", columnList = "user_id,is_read")
+})
 public class Notification {
 
     @Id

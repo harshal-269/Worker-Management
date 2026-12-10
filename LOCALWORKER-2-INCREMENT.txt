@@ -1,0 +1,1 @@
+Cumulative R1/R2 + admin and payment history pagination. Extract at project root. Frontend only. Client-side pagination, not server-side. Existing API and actions retained. Run npm run build and npm run dev; verify approval, rejection, payment, admin moderation and cancellation. R3-R10 not complete. No backend changes.
