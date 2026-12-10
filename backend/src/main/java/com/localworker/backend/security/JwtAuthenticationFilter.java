@@ -2,6 +2,7 @@
 package com.localworker.backend.security;
 
 import com.localworker.backend.model.Role;
+import com.localworker.backend.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -25,10 +26,12 @@ import java.util.Collections;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final String secretKey;
+    private final UserRepository users;
 
     public JwtAuthenticationFilter(
-            @Value("${jwt.secret}") String secretKey) {
+            @Value("${jwt.secret}") String secretKey, UserRepository users) {
         this.secretKey = secretKey;
+        this.users = users;
     }
 
     private SecretKey getSigningKey() {
@@ -66,6 +69,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String role = claims.get("role", String.class);
 
             Role userRole = Role.valueOf(role);
+            var user = users.findByEmailIgnoreCase(email).orElseThrow();
+            if (user.getRole() != userRole) {
+                throw new IllegalArgumentException("Account role changed");
+            }
+            email = user.getEmail();
 
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
@@ -83,9 +91,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         } catch (Exception exception) {
 
-            System.out.println(
-                    "JWT ERROR: " + exception.getClass().getSimpleName()
-            );
 
             SecurityContextHolder.clearContext();
         }

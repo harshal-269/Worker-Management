@@ -1,3 +1,4 @@
+import { apiError } from "../utils/apiError";
 import { Skeleton, SuccessNotice } from "../components/ui/Primitives";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 import { useCustomerProfile } from "../hooks/useCustomerProfile";
@@ -146,6 +147,16 @@ function BookingStatusTimeline({ status }: { status: BookingStatus }) {
   );
 }
 
+  const sectionTitles: Record<string, string> = {
+    overview: "Dashboard",
+    "find-workers": "Find Workers",
+    bookings: "My Bookings",
+    bills: "My Bills",
+    reviews: "My Reviews",
+    profile: "My Profile",
+    settings: "Settings",
+  };
+
 function CustomerDashboard() {
   const { bookings, setBookings, bookingsLoading, bookingsError, setBookingsError, loadBookings } = useCustomerBookings();
   const [workers, setWorkers] = useState<Worker[]>([]);
@@ -174,8 +185,8 @@ function CustomerDashboard() {
       setBookings(current => current.map(b => b.id === id ? data : b));
       setSelectedBooking(current => current?.id === id ? data : current);
       setRescheduleTime("");
-    } catch (error: any) {
-      setRescheduleError(error?.response?.data?.message || "Unable to reschedule. Choose another future time.");
+    } catch (error: unknown) {
+      setRescheduleError(apiError(error) || "Unable to reschedule. Choose another future time.");
     } finally { setRescheduleBusy(false); }
   };
   const openBookingDetails = async (bookingId: number) => {
@@ -207,22 +218,17 @@ function CustomerDashboard() {
   const routerLocation = useLocation();
   const navigate = useNavigate();
   const currentSection = routerLocation.pathname.split("/").filter(Boolean).at(-1) ?? "overview";
-  const sectionTitles: Record<string, string> = {
-    overview: "Dashboard",
-    "find-workers": "Find Workers",
-    bookings: "My Bookings",
-    bills: "My Bills",
-    reviews: "My Reviews",
-    profile: "My Profile",
-    settings: "Settings",
-  };
+  const [bookingMinimum] = useState(() => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 16));
   const activeSection = sectionTitles[currentSection] ?? "Dashboard";
   useEffect(() => {
+    const initial = window.setTimeout(() => {
     if (currentSection !== "find-workers" || !routerLocation.search) return;
     const params = new URLSearchParams(routerLocation.search);
     setSearchTerm(params.get("search") ?? "");
     setLocation(params.get("location") ?? "");
     setSelectedService(params.get("service") ?? "All Services");
+    }, 0);
+    return () => window.clearTimeout(initial);
   }, [currentSection, routerLocation.search]);
 
   const { customerProfile, profileLoading, profileEditing, profileSaving, profileError, profileSuccess, profileForm, setProfileForm, setProfileError, setProfileSuccess, setProfileEditing, loadCustomerProfile, saveCustomerProfile } = useCustomerProfile(currentSection);
@@ -293,7 +299,7 @@ function CustomerDashboard() {
     } finally {
       setReviewsLoading(false);
     }
-  }, [bookings, customerProfile?.id]);
+  }, [bookings, customerProfile]);
 
   const submitReview = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -311,10 +317,10 @@ function CustomerDashboard() {
       setReviewRating(5);
       setReviewComment("");
       await loadMyReviews();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to submit review:", error);
       setReviewsError(
-        error?.response?.data?.message ||
+        apiError(error) ||
           "Could not submit your review. Make sure this booking is completed and has not already been reviewed.",
       );
     } finally {
@@ -378,11 +384,14 @@ function CustomerDashboard() {
   }, [currentSection, loadWorkersAndServices]);
 
   useEffect(() => {
+    const initial = window.setTimeout(() => {
     if (bookings.length > 0) {
       void loadMyReviews();
     } else {
       setMyReviews([]);
     }
+    }, 0);
+    return () => window.clearTimeout(initial);
   }, [bookings, loadMyReviews]);
 
   const cancelBooking = async () => {
@@ -414,10 +423,10 @@ function CustomerDashboard() {
 
       setBookingToCancel(null);
       setCancellationReason("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to cancel booking:", error);
       setCancellationError(
-        error?.response?.data?.message ||
+        apiError(error) ||
           "Could not cancel this booking. Only pending or accepted bookings can be cancelled.",
       );
     } finally {
@@ -500,10 +509,10 @@ function CustomerDashboard() {
       });
       await loadBookings();
       navigate("/customer/dashboard/bookings");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to create booking:", error);
       setBookingFormError(
-        error?.response?.data?.message ||
+        apiError(error) ||
           "Could not create the booking. Please confirm the worker is available and try again.",
       );
     } finally {
@@ -780,7 +789,7 @@ function CustomerDashboard() {
                   <div>
                     <label htmlFor="booking-scheduled-at" className="mb-2 block text-sm font-semibold text-slate-700">Date and time</label>
                     <p id="booking-slot-note" className="text-xs text-slate-500">India time (IST); one-hour appointment window.</p>
-                    <input id="booking-scheduled-at" type="datetime-local" required min={new Date(Date.now() + 330 * 60000).toISOString().slice(0, 16)} aria-describedby="booking-slot-note" value={bookingForm.scheduledAt} onChange={(event) => setBookingForm((current) => ({ ...current, scheduledAt: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                    <input id="booking-scheduled-at" type="datetime-local" required min={bookingMinimum} aria-describedby="booking-slot-note" value={bookingForm.scheduledAt} onChange={(event) => setBookingForm((current) => ({ ...current, scheduledAt: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
                   </div>
 
                   <div>

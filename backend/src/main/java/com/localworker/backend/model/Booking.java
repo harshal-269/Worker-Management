@@ -9,7 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "bookings")
+@Table(name = "bookings", indexes = {
+    @Index(name = "idx_lw_booking_worker_status_time", columnList = "worker_id,status,scheduled_at"),
+    @Index(name = "idx_lw_booking_customer_id", columnList = "customer_id,id")
+})
 public class Booking {
 
     @Id

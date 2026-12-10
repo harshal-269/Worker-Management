@@ -1,4 +1,6 @@
-import { WorkspacePagination, useWorkspacePagination } from "../components/WorkspacePagination";
+import { apiError } from "../utils/apiError";
+import { WorkspacePagination } from "../components/WorkspacePagination";
+import { useWorkspacePagination } from "../hooks/useWorkspacePagination";
 import PaymentPanel from "../components/PaymentPanel";
 
 import { useState, type FormEvent } from "react";
@@ -162,11 +164,11 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
         description: "",
         amount: "",
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Unable to load bill:", err);
 
       setError(
-        err.response?.data?.message ||
+        apiError(err) ||
           "Unable to load this bill. Please try again.",
       );
     } finally {
@@ -251,11 +253,11 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
       );
 
       resetForm();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Unable to save charge:", err);
 
       setError(
-        err.response?.data?.message ||
+        apiError(err) ||
           "Unable to save this charge. Please try again.",
       );
     } finally {
@@ -304,11 +306,11 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
       }
 
       setSuccess("Charge deleted successfully.");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Unable to delete charge:", err);
 
       setError(
-        err.response?.data?.message ||
+        apiError(err) ||
           "Unable to delete this charge.",
       );
     } finally {
@@ -353,11 +355,11 @@ function WorkerBillingPanel({ bookings }: WorkerBillingPanelProps) {
       setSuccess(
         "Bill submitted to the customer successfully.",
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Unable to submit bill:", err);
 
       setError(
-        err.response?.data?.message ||
+        apiError(err) ||
           "Unable to submit the bill. Please try again.",
       );
     } finally {

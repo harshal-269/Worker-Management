@@ -1,4 +1,5 @@
-import { useWorkspacePagination, WorkspacePagination } from "../components/WorkspacePagination";
+import {  WorkspacePagination } from "../components/WorkspacePagination";
+import { useWorkspacePagination } from "../hooks/useWorkspacePagination";
 import { PaymentHistory } from "../components/PaymentPanel";
 import AdminServices from "./AdminServices";
 import api from "../api/axios";
@@ -82,13 +83,15 @@ function AdminDashboard() {
   const [reload, setReload] = useState(0);
   useEffect(() => {
     let cancelled = false;
+    const initial = window.setTimeout(() => {
     setLoading(true); setError("");
     api.get<Overview>("/admin/overview").then(({data}) => {
       if (cancelled) return;
       setCustomers(data.customers); setWorkerList(data.workers); setBookingList(data.bookings);
     }).catch(() => { if (!cancelled) setError("Unable to load admin records. Check your connection and permissions."); })
       .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+    }, 0);
+    return () => { window.clearTimeout(initial); cancelled = true; };
   }, [reload]);
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState("");

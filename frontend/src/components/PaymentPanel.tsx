@@ -4,9 +4,9 @@ import {
 } from "../utils/paymentDocuments";
 
 import {
-  useWorkspacePagination,
-  WorkspacePagination,
-} from "./WorkspacePagination";
+  
+  WorkspacePagination } from "./WorkspacePagination";
+import { useWorkspacePagination } from "../hooks/useWorkspacePagination";
 
 import {
   useCallback,
@@ -530,7 +530,8 @@ export function PaymentHistory() {
   }, []);
 
   useEffect(() => {
-    void load();
+    const initial = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(initial);
   }, [load]);
 
   // ================================

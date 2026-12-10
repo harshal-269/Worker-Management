@@ -1,3 +1,4 @@
+import { apiError } from "../utils/apiError";
 import BrandMark from "../components/BrandMark";
 
 import { useEffect, useState } from "react";
@@ -119,13 +120,9 @@ function Register() {
           : response.data?.message ||
               "OTP sent successfully. Please check your email."
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message =
-        err.response?.data?.message ||
-        err.response?.data?.error ||
-        (typeof err.response?.data === "string"
-          ? err.response.data
-          : null) ||
+        apiError(err) ||
         "Unable to send OTP. Please try again.";
 
       setError(message);
@@ -179,13 +176,9 @@ function Register() {
       setRole("CUSTOMER");
       setOtpSent(false);
       setResendCountdown(0);
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message =
-        err.response?.data?.message ||
-        err.response?.data?.error ||
-        (typeof err.response?.data === "string"
-          ? err.response.data
-          : null) ||
+        apiError(err) ||
         "Invalid or expired OTP. Please try again.";
 
       setError(message);
@@ -226,13 +219,9 @@ function Register() {
           : response.data?.message ||
               "A new OTP has been sent to your email."
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message =
-        err.response?.data?.message ||
-        err.response?.data?.error ||
-        (typeof err.response?.data === "string"
-          ? err.response.data
-          : null) ||
+        apiError(err) ||
         "Unable to resend OTP. Please try again.";
 
       setError(message);

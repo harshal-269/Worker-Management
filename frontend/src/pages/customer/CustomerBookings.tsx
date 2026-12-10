@@ -1,5 +1,6 @@
 import { useState } from "react";
-import Pagination, { pageIndex } from "../../components/ui/Pagination";
+import Pagination from "../../components/ui/Pagination";
+import { pageIndex } from "../../utils/pageIndex";
 import { Skeleton } from "../../components/ui/Primitives";
 
 import {

@@ -1,3 +1,4 @@
+import { apiError } from "../utils/apiError";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { CustomerProfile } from "../types/customer";
 import { customerApi } from "../api/services/customerApi";
@@ -33,10 +34,13 @@ export function useCustomerProfile(currentSection: string) {
   }, []);
 
   useEffect(() => {
+    const initial = window.setTimeout(() => {
     if (currentSection === "profile") {
       setProfileSuccess("");
       void loadCustomerProfile();
     }
+    }, 0);
+    return () => window.clearTimeout(initial);
   }, [currentSection, loadCustomerProfile]);
 
   const saveCustomerProfile = async (event: FormEvent<HTMLFormElement>) => {
@@ -60,10 +64,10 @@ export function useCustomerProfile(currentSection: string) {
       localStorage.setItem("email", response.data.email);
       setProfileEditing(false);
       setProfileSuccess("Your profile has been updated successfully.");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to update customer profile:", error);
       setProfileError(
-        error?.response?.data?.message ||
+        apiError(error) ||
           "Could not update your profile. Please check your details and try again.",
       );
     } finally {

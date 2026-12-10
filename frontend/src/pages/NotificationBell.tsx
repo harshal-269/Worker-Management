@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Bell, Check, CheckCheck, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import Pagination, { pageIndex } from "../components/ui/Pagination";
+import Pagination from "../components/ui/Pagination";
+import { pageIndex } from "../utils/pageIndex";
 import api from "../api/axios";
 
 interface Notification {

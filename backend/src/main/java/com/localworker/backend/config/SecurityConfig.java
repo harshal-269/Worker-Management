@@ -8,6 +8,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -29,15 +32,17 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final GoogleOAuth2SuccessHandler googleOAuth2SuccessHandler;
     private final String frontendUrl;
+    private final Environment environment;
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             GoogleOAuth2SuccessHandler googleOAuth2SuccessHandler,
-            @Value("${app.frontend-url:http://localhost:5174}") String frontendUrl) {
+            @Value("${app.frontend-url:http://localhost:5174}") String frontendUrl, Environment environment) {
 
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.googleOAuth2SuccessHandler = googleOAuth2SuccessHandler;
         this.frontendUrl = frontendUrl;
+        this.environment = environment;
     }
 
     // Google OAuth2 authentication
@@ -168,6 +173,13 @@ public class SecurityConfig {
         return http.build();
     }
 
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration() {
+        FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(jwtAuthenticationFilter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
     // CORS configuration
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -176,12 +188,18 @@ public class SecurityConfig {
 
         List<String> allowedOrigins = new ArrayList<>();
 
-        allowedOrigins.add("http://localhost:5173");
-        allowedOrigins.add("http://localhost:5174");
-        allowedOrigins.add("https://workermanagement.vercel.app");
+        boolean production = environment.acceptsProfiles(Profiles.of("prod"));
+        if (!production) {
+            allowedOrigins.add("http://localhost:5173");
+            allowedOrigins.add("http://localhost:5174");
+        }
 
         if (frontendUrl != null && !frontendUrl.isBlank()) {
-            allowedOrigins.add(frontendUrl.replaceAll("/+$", ""));
+            String origin = frontendUrl.replaceAll("/+$", "");
+            if (production && !origin.startsWith("https://")) {
+                throw new IllegalStateException("Production frontend URL must use HTTPS");
+            }
+            allowedOrigins.add(origin);
         }
 
         configuration.setAllowedOrigins(allowedOrigins);

@@ -18,11 +18,13 @@ export default function AdminServices() {
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let cancelled = false;
+    const initial = window.setTimeout(() => {
     setLoading(true);
     api.get<Service[]>("/services").then(({data}) => { if (!cancelled) setItems(data); })
       .catch(() => { if (!cancelled) setError("Could not load services."); })
       .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+    }, 0);
+    return () => { window.clearTimeout(initial); cancelled = true; };
   }, [revision]);
   function reset() { setEditing(null); setName(""); setDescription(""); }
   async function save(event: FormEvent<HTMLFormElement>) {

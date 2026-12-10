@@ -42,7 +42,7 @@ export function useCustomerBookings() {
   }, []);
 
   useEffect(() => {
-    void loadBookings();
+    const initial = window.setTimeout(() => { void loadBookings(); }, 0);
 
     const refreshVisibleBookings = () => {
       if (document.visibilityState === "visible") {
@@ -52,6 +52,7 @@ export function useCustomerBookings() {
     const intervalId = window.setInterval(refreshVisibleBookings, 30000);
     document.addEventListener("visibilitychange", refreshVisibleBookings);
     return () => {
+      window.clearTimeout(initial);
       window.clearInterval(intervalId);
       document.removeEventListener("visibilitychange", refreshVisibleBookings);
     };

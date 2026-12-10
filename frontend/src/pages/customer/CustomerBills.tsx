@@ -1,4 +1,6 @@
-import { WorkspacePagination, useWorkspacePagination } from "../../components/WorkspacePagination";
+import { apiError } from "../../utils/apiError";
+import { WorkspacePagination } from "../../components/WorkspacePagination";
+import { useWorkspacePagination } from "../../hooks/useWorkspacePagination";
 import PaymentPanel from "../../components/PaymentPanel";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -117,7 +119,8 @@ export default function CustomerBills({
   }, [eligibleBookings]);
 
   useEffect(() => {
-    void loadBills();
+    const initial = window.setTimeout(() => { void loadBills(); }, 0);
+    return () => window.clearTimeout(initial);
   }, [loadBills]);
 
   const approveBill = async (bookingId: number) => {
@@ -129,11 +132,11 @@ export default function CustomerBills({
     try {
       await api.put(`/bookings/${bookingId}/bill/approve`);
       await loadBills();
-    } catch (requestError: any) {
+    } catch (requestError: unknown) {
       console.error("Unable to approve bill:", requestError);
 
       setActionError(
-        requestError?.response?.data?.message ||
+        apiError(requestError) ||
           "Unable to approve this bill. Please try again.",
       );
     } finally {
@@ -163,11 +166,11 @@ export default function CustomerBills({
       setRejectionReason("");
 
       await loadBills();
-    } catch (requestError: any) {
+    } catch (requestError: unknown) {
       console.error("Unable to reject bill:", requestError);
 
       setActionError(
-        requestError?.response?.data?.message ||
+        apiError(requestError) ||
           "Unable to reject this bill. Please try again.",
       );
     } finally {
