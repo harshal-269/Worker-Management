@@ -112,17 +112,6 @@ public class SandboxOrderService {
             );
         }
 
-        Optional<GatewayOrder> existing =
-                orders.findFirstByBookingIdAndModeAndStatusOrderByCreatedAtDesc(
-                        bookingId,
-                        "SANDBOX",
-                        "CREATED"
-                );
-
-        if (existing.isPresent()) {
-            return existing.get();
-        }
-
         BigDecimal amount = Optional
                 .ofNullable(booking.getVisitingCharge())
                 .orElse(BigDecimal.ZERO)
@@ -141,6 +130,23 @@ public class SandboxOrderService {
                     HttpStatus.BAD_REQUEST,
                     "Invalid invoice amount"
             );
+        }
+
+        Optional<GatewayOrder> existing =
+                orders.findFirstByBookingIdAndModeAndStatusOrderByCreatedAtDesc(
+                        bookingId,
+                        "SANDBOX",
+                        "CREATED"
+                );
+
+        if (existing.isPresent()) {
+            GatewayOrder current = existing.get();
+            if (!"LOCAL_SANDBOX".equals(current.provider) ||
+                    current.amount.compareTo(amount) != 0) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Cancel the outdated sandbox order before retrying");
+            }
+            return current;
         }
 
         GatewayOrder order = new GatewayOrder();
@@ -219,8 +225,25 @@ public class SandboxOrderService {
 
         switch (action) {
 
-            case "SUCCESS" ->
-                    order.status = "SIMULATED_SUCCESS";
+            case "SUCCESS" -> {
+                if (booking.getStatus() != BookingStatus.COMPLETED ||
+                        booking.getBillingStatus() != BillingStatus.APPROVED) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Invoice is no longer approved");
+                }
+                Payment payment = payments.findById(order.bookingId).orElse(null);
+                BigDecimal total = Optional.ofNullable(booking.getVisitingCharge())
+                        .orElse(BigDecimal.ZERO).add(booking.getCharges().stream()
+                                .map(BookingCharge::getAmount)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add));
+                if (total.signum() <= 0 || order.amount.compareTo(total) != 0 ||
+                        (payment != null && ("PAID".equals(payment.status) ||
+                                "PENDING".equals(payment.status)))) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Sandbox order conflicts with current invoice or payment");
+                }
+                order.status = "SIMULATED_SUCCESS";
+            }
 
             case "FAIL" ->
                     order.status = "FAILED";

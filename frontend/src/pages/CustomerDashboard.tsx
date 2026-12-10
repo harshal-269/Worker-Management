@@ -29,7 +29,6 @@ import {
   LayoutDashboard,
   MapPin,
   Plus,
-  ReceiptText,
   Search,
   Star,
   UserRound,
@@ -70,8 +69,7 @@ const formatBookingDate = (date: string) => {
 const sidebarItems = [
   { label: "Dashboard", path: "overview", icon: LayoutDashboard },
   { label: "Find Workers", path: "find-workers", icon: Search },
-  { label: "My Bookings", path: "bookings", icon: CalendarDays },
-  { label: "My Bills", path: "bills", icon: ReceiptText },
+  { label: "My Orders", path: "bookings", icon: CalendarDays },
   { label: "My Reviews", path: "reviews", icon: Star },
   { label: "My Profile", path: "profile", icon: UserRound },
   { label: "Settings", path: "settings", icon: Settings },
@@ -150,7 +148,7 @@ function BookingStatusTimeline({ status }: { status: BookingStatus }) {
   const sectionTitles: Record<string, string> = {
     overview: "Dashboard",
     "find-workers": "Find Workers",
-    bookings: "My Bookings",
+    bookings: "My Orders",
     bills: "My Bills",
     reviews: "My Reviews",
     profile: "My Profile",
@@ -819,7 +817,7 @@ function CustomerDashboard() {
 
           {(bookingDetailsLoading || bookingDetailsError || selectedBooking) && (
             <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4" onClick={() => { setSelectedBooking(null); setBookingDetailsError(""); }}>
-              <section role="dialog" aria-modal="true" aria-labelledby="customer-booking-details-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+              <section role="dialog" aria-modal="true" aria-labelledby="customer-booking-details-title" className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}>
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-emerald-600">Booking information</p>
@@ -878,6 +876,7 @@ function CustomerDashboard() {
                       {selectedBooking.workerLocation && <p className="mt-1 text-sm text-slate-600">{selectedBooking.workerLocation}</p>}
                       {selectedBooking.workerExperience != null && <p className="mt-1 text-sm text-slate-600">{selectedBooking.workerExperience} years experience</p>}
                     </div>
+                    {selectedBooking.status === "COMPLETED" && <div className="mt-6 border-t border-slate-200 pt-5"><CustomerBills key={selectedBooking.id} bookings={[selectedBooking]} /></div>}
                   </>}
               </section>
             </div>
