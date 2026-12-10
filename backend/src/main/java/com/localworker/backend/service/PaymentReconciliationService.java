@@ -111,6 +111,12 @@ public class PaymentReconciliationService {
             warnings.add("MULTIPLE_ACTIVE_SANDBOX_ORDERS");
         }
 
+        if (payment != null && "PENDING".equals(payment.status) && activeSandboxOrders > 0) {
+            warnings.add("PENDING_PAYMENT_WITH_ACTIVE_SANDBOX_ORDER");
+        }
+        if (!invoiceApproved && activeSandboxOrders > 0) {
+            warnings.add("ACTIVE_SANDBOX_WITH_UNAPPROVED_INVOICE");
+        }
         if (paymentPaid && activeSandboxOrders > 0) {
             warnings.add("PAID_WITH_ACTIVE_SANDBOX_ORDER");
         }
