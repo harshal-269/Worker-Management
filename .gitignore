@@ -67,3 +67,4 @@ logs/
 # ==============================
 .DS_Store
 Thumbs.db
+/LocalWorker-Latest-Frontend.zip
