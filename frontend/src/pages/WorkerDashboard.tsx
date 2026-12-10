@@ -25,7 +25,6 @@ import {
   Mail,
   ShieldCheck,
   Camera,
-  ReceiptText,
   Wrench,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -491,8 +490,7 @@ function WorkerDashboard() {
 
   const dashboardNavItems: DashboardNavItem[] = [
     { label: "Overview", icon: LayoutDashboard, path: "overview" },
-    { label: "My Bookings", icon: ClipboardList, path: "bookings", badge: pendingBookings },
-    { label: "My Bills", icon: ReceiptText, path: "bills" },
+    { label: "My Jobs", icon: ClipboardList, path: "bookings", badge: pendingBookings },
     { label: "My Services", icon: BriefcaseBusiness, path: "services" },
     { label: "Reviews", icon: Star, path: "reviews" },
     { label: "My Profile", icon: UserRound, path: "profile" },
@@ -501,7 +499,7 @@ function WorkerDashboard() {
 
   const dashboardTitles: Record<string, string> = {
     overview: "Overview",
-    bookings: "My Bookings",
+    bookings: "My Jobs",
     bills: "My Bills",
     services: "My Services",
     reviews: "Reviews",
@@ -1037,7 +1035,7 @@ function WorkerDashboard() {
 
           {(bookingDetailsLoading || bookingDetailsError || selectedBooking) && (
             <div className="fixed inset-0 z-[80] flex items-center justify-center bg-gray-950/50 p-4" onClick={() => { setSelectedBooking(null); setBookingDetailsError(""); }}>
-              <section role="dialog" aria-modal="true" aria-labelledby="worker-booking-details-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-none" onClick={(event) => event.stopPropagation()}>
+              <section role="dialog" aria-modal="true" aria-labelledby="worker-booking-details-title" className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-white p-6 shadow-none" onClick={(event) => event.stopPropagation()}>
                 <div className="flex items-start justify-between gap-4">
                   <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-600">Booking information</p><h2 id="worker-booking-details-title" className="mt-1 text-2xl font-semibold text-gray-900">Booking details</h2></div>
                   <button type="button" onClick={() => { setSelectedBooking(null); setBookingDetailsError(""); }} aria-label="Close details" className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"><X size={20} /></button>
@@ -1062,6 +1060,7 @@ function WorkerDashboard() {
                       )}
                     </div>
                     <div className="mt-6 rounded-2xl border border-emerald-100 p-5"><h3 className="font-bold text-gray-900">Customer information</h3><p className="mt-3 font-semibold text-gray-800">{selectedBooking.customerName || `Customer #${selectedBooking.customerId}`}</p><p className="mt-1 text-sm text-gray-600">{selectedBooking.customerEmail || "Email not available"}</p><p className="mt-1 text-sm text-gray-600">{selectedBooking.customerPhone || "Phone not available"}</p></div>
+                    {(["ACCEPTED", "IN_PROGRESS", "COMPLETED"].includes(selectedBooking.status)) && <div className="mt-6 border-t border-slate-200 pt-5"><WorkerBills key={selectedBooking.id} bookings={[selectedBooking]} /></div>}
                   </>}
               </section>
             </div>
