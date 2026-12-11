@@ -114,7 +114,7 @@ export default function CustomerFindWorkers(props: Props) {
     ).length;
 
   return (
-    <div className="space-y-9">
+    <div className="lw-find-workers space-y-9">
       {/* Page introduction */}
       <section className="studio-intro relative isolate overflow-hidden rounded-2xl bg-[#25265c] p-7 studio-intro-ink shadow-none shadow-blue-950/10 sm:p-9">
         <div className="absolute -right-20 -top-28 -z-10 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl" />
@@ -152,7 +152,7 @@ export default function CustomerFindWorkers(props: Props) {
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-emerald-700">
+            <div className="flex items-center gap-2 text-blue-700">
               <SlidersHorizontal size={17} />
               <span className="text-[10px] font-semibold uppercase tracking-[0.18em]">
                 Search and filters
@@ -171,14 +171,14 @@ export default function CustomerFindWorkers(props: Props) {
           <button
             type="button"
             onClick={clearFilters}
-            className="rounded-xl px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-blue-50"
+            className="rounded-xl px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-50"
           >
             Clear all filters
           </button>
         </div>
 
         <div className="mt-6 grid gap-3 lg:grid-cols-[1fr_1fr_220px]">
-          <label className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-50">
+          <label className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 transition focus-within:border-blue-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-50">
             <Search size={19} className="shrink-0 text-slate-400" />
             <input
               value={searchTerm}
@@ -189,7 +189,7 @@ export default function CustomerFindWorkers(props: Props) {
             />
           </label>
 
-          <label className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-50">
+          <label className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 transition focus-within:border-blue-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-50">
             <MapPin size={19} className="shrink-0 text-slate-400" />
             <input
               value={location}
@@ -225,7 +225,7 @@ export default function CustomerFindWorkers(props: Props) {
       {/* Service categories */}
       <section>
         <div className="mb-5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">
             Explore categories
           </p>
 
@@ -255,7 +255,7 @@ export default function CustomerFindWorkers(props: Props) {
                 }}
                 className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40 sm:p-5 ${
                   isSelected
-                    ? "border-emerald-500 bg-blue-50 ring-2 ring-blue-100"
+                    ? "border-blue-500 bg-blue-50 ring-2 ring-blue-100"
                     : "border-slate-200 bg-white hover:border-blue-200"
                 }`}
               >
@@ -263,7 +263,7 @@ export default function CustomerFindWorkers(props: Props) {
                   className={`flex h-11 w-11 items-center justify-center rounded-xl transition ${
                     isSelected
                       ? "bg-blue-600 text-white"
-                      : "bg-blue-50 text-emerald-700 group-hover:bg-blue-100"
+                      : "bg-blue-50 text-blue-700 group-hover:bg-blue-100"
                   }`}
                 >
                   <Icon size={22} />
@@ -290,7 +290,7 @@ export default function CustomerFindWorkers(props: Props) {
       <section>
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">
               Meet the experts
             </p>
 
@@ -304,7 +304,7 @@ export default function CustomerFindWorkers(props: Props) {
           </div>
 
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <span className="rounded-full bg-blue-50 px-3 py-2 text-xs font-bold text-emerald-800">
+            <span className="rounded-full bg-blue-50 px-3 py-2 text-xs font-bold text-blue-800">
               {results.length} found
             </span>
 
@@ -357,7 +357,7 @@ export default function CustomerFindWorkers(props: Props) {
                           className="h-16 w-16 shrink-0 rounded-2xl border border-slate-100 object-cover"
                         />
                       ) : (
-                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-lg font-semibold text-emerald-700">
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-lg font-semibold text-blue-700">
                           {initials(worker.name || "Worker")}
                         </div>
                       )}
@@ -378,7 +378,7 @@ export default function CustomerFindWorkers(props: Props) {
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-extrabold ${
                           worker.available
-                            ? "bg-blue-50 text-emerald-700"
+                            ? "bg-blue-50 text-blue-700"
                             : "bg-slate-100 text-slate-500"
                         }`}
                       >
@@ -404,7 +404,7 @@ export default function CustomerFindWorkers(props: Props) {
                       <div className="flex min-w-0 items-center gap-2 text-sm text-slate-500">
                         <MapPin
                           size={16}
-                          className="shrink-0 text-emerald-600"
+                          className="shrink-0 text-blue-600"
                         />
                         <span className="truncate">
                           {worker.location || "Location not provided"}
@@ -428,7 +428,7 @@ export default function CustomerFindWorkers(props: Props) {
                     <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3">
                       <BriefcaseBusiness
                         size={17}
-                        className="shrink-0 text-emerald-600"
+                        className="shrink-0 text-blue-600"
                       />
                       <p className="text-xs text-slate-600">
                         <span className="font-semibold text-slate-900">
@@ -448,7 +448,7 @@ export default function CustomerFindWorkers(props: Props) {
                           {worker.services.map((service) => (
                             <span
                               key={service.id}
-                              className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700"
+                              className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-700"
                             >
                               {service.name}{typeof service.price === "number" ? ` · ₹${service.price}` : ""}
                             </span>
@@ -466,7 +466,7 @@ export default function CustomerFindWorkers(props: Props) {
                       <button
                         type="button"
                         onClick={() => void openWorkerProfile(worker)}
-                        className="rounded-xl border border-emerald-200 px-3 py-3 text-xs font-semibold text-emerald-700 transition hover:bg-blue-50 sm:text-sm"
+                        className="rounded-xl border border-blue-200 px-3 py-3 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 sm:text-sm"
                       >
                         View Profile
                       </button>
@@ -492,7 +492,7 @@ export default function CustomerFindWorkers(props: Props) {
             {/* Empty state */}
             {results.length === 0 && (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center lg:col-span-2 xl:col-span-3">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-emerald-600">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
                   <Search size={29} />
                 </div>
 

@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
-
 import {
   ArrowRight,
   BriefcaseBusiness,
   CalendarDays,
   CheckCircle2,
-  Clock,
+  Clock3,
+  FileText,
+  Search,
   Star,
 } from "lucide-react";
 
@@ -18,6 +19,13 @@ type CustomerOverviewProps = {
   onFindWorkers: () => void;
 };
 
+const shortcuts = [
+  { label: "Find professionals", description: "Browse trusted local workers", path: "find-workers", icon: Search },
+  { label: "My orders", description: "Track your service requests", path: "bookings", icon: CalendarDays },
+  { label: "My bills", description: "Review invoices and payments", path: "bills", icon: FileText },
+  { label: "My reviews", description: "Manage your feedback", path: "reviews", icon: Star },
+];
+
 export default function CustomerOverview({
   totalBookings,
   pendingBookings,
@@ -28,43 +36,126 @@ export default function CustomerOverview({
 }: CustomerOverviewProps) {
   const stats = [
     {
-      title: "Total Bookings",
+      title: "Total bookings",
       value: totalBookings,
-      subtitle: "Your service requests",
+      subtitle: "All service requests",
       icon: CalendarDays,
-      iconStyle: "bg-blue-50 text-blue-600",
-      accent: "border-blue-100",
+      tone: "blue",
     },
     {
-      title: "Pending Requests",
+      title: "Pending requests",
       value: pendingBookings,
       subtitle: "Awaiting confirmation",
-      icon: Clock,
-      iconStyle: "bg-amber-50 text-amber-600",
-      accent: "border-amber-100",
+      icon: Clock3,
+      tone: "amber",
     },
     {
       title: "Completed",
       value: completedBookings,
-      subtitle: "Successfully completed",
+      subtitle: "Successfully finished",
       icon: CheckCircle2,
-      iconStyle: "bg-blue-50 text-emerald-600",
-      accent: "border-emerald-100",
+      tone: "green",
     },
     {
-      title: "Reviews Given",
+      title: "Reviews given",
       value: reviewsGiven,
-      subtitle: "Your valuable feedback",
+      subtitle: "Feedback you shared",
       icon: Star,
-      iconStyle: "bg-purple-50 text-purple-600",
-      accent: "border-purple-100",
+      tone: "violet",
     },
   ];
 
-  const completion = totalBookings ? Math.round(completedBookings / totalBookings * 100) : 0;
-  return <div className="studio-overview">
-    <section className="studio-feature"><div><p className="studio-kicker">SERVICE DISCOVERY</p><h2>What can we help you with?</h2><p>Find a local professional for your next job.</p><button type="button" className="lw-primary-button" onClick={onFindWorkers}>Browse professionals <ArrowRight size={18}/></button></div><div className="studio-feature-art" aria-hidden="true"><BriefcaseBusiness size={76} strokeWidth={1}/></div></section>
-    <section><h2 className="studio-section-title">Your activity</h2><div className="studio-metrics">{stats.map(card => <article key={card.title}><div className="flex items-center justify-between gap-2"><span>{card.title}</span><card.icon size={18}/></div><strong>{loading ? "—" : card.value}</strong><small>{card.subtitle}</small></article>)}</div></section>
-    <section className="studio-two"><article className="studio-panel"><h2>Booking completion</h2><p className="lw-muted text-sm">Completed requests</p><strong className="studio-big">{loading ? "—" : `${completion}%`}</strong><div className="lw-progress" role="progressbar" aria-label="Booking completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={loading ? undefined : completion}><span style={{width:`${loading ? 0 : completion}%`}}/></div><p className="lw-muted mt-3 text-sm">{loading ? "Loading…" : `${completedBookings} of ${totalBookings} completed`}</p></article><article className="studio-panel"><h2>Manage your account</h2>{[["My bookings","bookings"],["My bills","bills"],["My reviews","reviews"]].map(([label,path])=><Link key={path} className="studio-row-link" to={`/customer/dashboard/${path}`}>{label}<ArrowRight size={16}/></Link>)}</article></section>
-  </div>;
+  const completion = totalBookings
+    ? Math.round((completedBookings / totalBookings) * 100)
+    : 0;
+
+  return (
+    <div className="lw-customer-overview">
+      <section className="lw-customer-welcome" aria-labelledby="customer-welcome-title">
+        <div className="lw-customer-welcome-copy">
+          <span className="lw-customer-eyebrow">CUSTOMER WORKSPACE</span>
+          <h2 id="customer-welcome-title">How can we help today?</h2>
+          <p>Find the right local professional and keep every service request organised in one place.</p>
+          <button type="button" className="lw-customer-primary-action" onClick={onFindWorkers}>
+            Find a professional <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="lw-customer-welcome-art" aria-hidden="true">
+          <BriefcaseBusiness size={76} strokeWidth={1.15} />
+        </div>
+      </section>
+
+      <section className="lw-customer-stats-section" aria-labelledby="customer-activity-title">
+        <div className="lw-customer-section-heading">
+          <div>
+            <h2 id="customer-activity-title">Your activity</h2>
+            <p>A quick snapshot of your LocalWorker account.</p>
+          </div>
+        </div>
+        <div className="lw-customer-stat-grid">
+          {stats.map(({ title, value, subtitle, icon: Icon, tone }) => (
+            <article className="lw-customer-stat-card" key={title}>
+              <div className={`lw-customer-stat-icon tone-${tone}`}>
+                <Icon size={19} aria-hidden="true" />
+              </div>
+              <p className="lw-customer-stat-label">{title}</p>
+              <strong className="lw-customer-stat-value" aria-live="polite">
+                {loading ? "—" : value.toLocaleString()}
+              </strong>
+              <span className="lw-customer-stat-subtitle">{subtitle}</span>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="lw-customer-overview-bottom">
+        <article className="lw-customer-progress-card">
+          <div className="lw-customer-section-heading">
+            <div>
+              <h2>Booking completion</h2>
+              <p>Progress across your service requests.</p>
+            </div>
+            <span className="lw-customer-progress-icon"><CheckCircle2 size={19} /></span>
+          </div>
+          <div className="lw-customer-completion-value">
+            {loading ? "—" : `${completion}%`}
+          </div>
+          <div
+            className="lw-customer-progress-track"
+            role="progressbar"
+            aria-label="Booking completion"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={loading ? undefined : completion}
+          >
+            <span style={{ width: `${loading ? 0 : completion}%` }} />
+          </div>
+          <p className="lw-customer-progress-caption">
+            {loading ? "Loading booking activity…" : `${completedBookings} of ${totalBookings} bookings completed`}
+          </p>
+        </article>
+
+        <article className="lw-customer-shortcuts-card">
+          <div className="lw-customer-section-heading">
+            <div>
+              <h2>Quick access</h2>
+              <p>Go directly to a workspace section.</p>
+            </div>
+          </div>
+          <div className="lw-customer-shortcuts">
+            {shortcuts.map(({ label, description, path, icon: Icon }) => (
+              <Link className="lw-customer-shortcut" key={path} to={`/customer/dashboard/${path}`}>
+                <span className="lw-customer-shortcut-icon"><Icon size={18} aria-hidden="true" /></span>
+                <span className="lw-customer-shortcut-copy">
+                  <strong>{label}</strong>
+                  <small>{description}</small>
+                </span>
+                <ArrowRight className="lw-customer-shortcut-arrow" size={17} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </article>
+      </section>
+    </div>
+  );
 }

@@ -91,7 +91,7 @@ export default function DashboardLayout({
     <div className="lw-workspace lw-redesign lw-studio min-h-screen" data-compact={compact}>
       <a href="#lw-main-content" className="lw-skip-link">Skip to content</a>
       {mobileMenuOpen && <button type="button" aria-label="Close navigation" onClick={closeMobileMenu} className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden" />}
-      <aside id="lw-dashboard-nav" className={`lw-new-sidebar ${mobileMenuOpen ? "lw-mobile-open" : ""}`}>
+      <aside id="lw-dashboard-nav" aria-label="Workspace sidebar" className={`lw-new-sidebar ${mobileMenuOpen ? "lw-mobile-open" : ""}`}>
         <div className="lw-brand-row">
           <NavLink to="/" onClick={closeMobileMenu} className="flex min-w-0 items-center gap-3" aria-label="LocalWorker home">
             <BrandMark size={38} /><span className="lw-nav-label truncate text-xl font-bold tracking-tight">LocalWorker<span className="lw-accent">.</span></span>
@@ -100,7 +100,7 @@ export default function DashboardLayout({
         </div>
         <nav aria-label="Dashboard navigation" className="lw-sidebar-navigation flex-1 overflow-y-auto px-3 py-5">
           {groups.map(group => <div key={group.title} className="mb-7">
-            <p className="lw-nav-label lw-muted px-3 pb-2 text-xs font-semibold">{group.title}</p>
+            <p className="lw-nav-label lw-muted px-3 pb-2 text-xs font-semibold" aria-hidden="true">{group.title}</p>
             {group.items.map(item => <NavLink key={item.path} to={`${basePath}/${item.path}`} end onClick={closeMobileMenu} title={item.label} aria-label={item.label} className={({isActive}) => `lw-nav-link ${isActive ? "lw-nav-active" : ""}`}>
               <item.icon size={19} className="shrink-0"/><span className="lw-nav-label min-w-0 flex-1 truncate">{item.label}</span>{!!item.badge && <span className="lw-nav-label lw-count">{item.badge}</span>}
             </NavLink>)}
@@ -112,10 +112,10 @@ export default function DashboardLayout({
         </div>
       </aside>
       <div className="lw-new-main">
-        <header className="lw-new-header">
+        <header className="lw-new-header" aria-label="Workspace header">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" aria-label="Open navigation" aria-controls="lw-dashboard-nav" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="lw-icon-button lg:hidden"><Menu size={20}/></button>
-            <button type="button" aria-label={compact ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!compact} onClick={() => setCompact(!compact)} className="lw-icon-button hidden lg:flex">{compact ? <PanelLeftOpen size={19}/> : <PanelLeftClose size={19}/>}</button>
+            <button type="button" aria-label={compact ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!compact} onClick={() => setCompact(!compact)} className="lw-icon-button hidden lg:flex" title={compact ? "Expand sidebar" : "Collapse sidebar"}>{compact ? <PanelLeftOpen size={19}/> : <PanelLeftClose size={19}/>}</button>
             <span className="lw-muted hidden shrink-0 text-sm sm:inline">{roleLabel} /</span><span className="truncate text-sm font-semibold">{title}</span>
           </div>
           <div className="flex shrink-0 items-center gap-3"><ThemeToggle/><NotificationBell/></div>

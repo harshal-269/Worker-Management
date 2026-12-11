@@ -1,4 +1,5 @@
 import { bookingReference } from "../../utils/bookingDisplay";
+import "./CustomerBookings.css";
 import { useState } from "react";
 import Pagination from "../../components/ui/Pagination";
 import { pageIndex } from "../../utils/pageIndex";
@@ -93,7 +94,7 @@ export default function CustomerBookings(props: Props) {
   ];
 
   return (
-    <div className="lw-workspace space-y-5">
+    <div className="lw-workspace lw-customer-bookings space-y-5">
       {/* Page heading */}
       <section className="studio-intro relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 studio-intro-ink shadow-none shadow-blue-900/10 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
