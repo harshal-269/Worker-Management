@@ -55,4 +55,6 @@ class SandboxWorkflowTest {
     @Test void pendingPaymentBlocksCreation(){Payment p=new Payment();p.status="PENDING";when(payments.findById(1L)).thenReturn(Optional.of(p));rejects(409,()->service.createOrder(1L,owner));}
     @Test void paidPaymentBlocksSuccess(){GatewayOrder o=service.createOrder(1L,owner);Payment p=new Payment();p.status="PAID";when(payments.findById(1L)).thenReturn(Optional.of(p));rejects(409,()->service.updateStatus(o.reference,"SUCCESS",owner));}
     @Test void invalidActionLeavesOrderOpen(){GatewayOrder o=service.createOrder(1L,owner);rejects(400,()->service.updateStatus(o.reference,"INVALID",owner));assertEquals("CREATED",o.status);}
+    @Test void sandboxReferenceFitsProviderFormat(){assertEquals(40,service.createOrder(1L,owner).reference.length());}
+    @Test void fractionalPaiseRejected(){booking.setVisitingCharge(new BigDecimal("100.001"));rejects(400,()->service.createOrder(1L,owner));assertTrue(stored.isEmpty());}
 }

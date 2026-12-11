@@ -1,6 +1,8 @@
+
 package com.localworker.backend.payment;
 
 import com.localworker.backend.config.RazorpayConfig;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -9,9 +11,14 @@ import java.math.BigDecimal;
 public class RazorpayGateway implements PaymentGateway {
 
     private final RazorpayConfig config;
+    private final RazorpayProviderAdapter adapter;
 
-    public RazorpayGateway(RazorpayConfig config) {
+    public RazorpayGateway(
+            RazorpayConfig config,
+            ObjectProvider<RazorpayProviderAdapter> adapterProvider
+    ) {
         this.config = config;
+        this.adapter = adapterProvider.getIfAvailable();
     }
 
     @Override
@@ -21,7 +28,7 @@ public class RazorpayGateway implements PaymentGateway {
 
     @Override
     public boolean isAvailable() {
-        return false;
+        return config.hasCredentials() && adapter != null;
     }
 
     @Override
@@ -30,8 +37,27 @@ public class RazorpayGateway implements PaymentGateway {
             BigDecimal amount,
             String currency
     ) {
-        throw new IllegalStateException(
-                "External Razorpay processing is disabled."
+        if (!isAvailable()) {
+            throw new IllegalStateException(
+                    "Razorpay is not configured."
+            );
+        }
+
+        if (!config.getCurrency().equals(currency)) {
+            throw new IllegalArgumentException(
+                    "Unsupported payment currency."
+            );
+        }
+
+        RazorpayOrderMapper.OrderDetails order =
+                adapter.createOrder(reference, amount);
+
+        return new GatewayOrderResult(
+                order.orderId(),
+                order.reference(),
+                order.amount(),
+                order.currency(),
+                order.status()
         );
     }
 }

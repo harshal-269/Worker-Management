@@ -1,6 +1,7 @@
 package com.localworker.backend.service;
 
 import com.localworker.backend.model.*;
+import com.localworker.backend.payment.GatewayPaymentValidator;
 import com.localworker.backend.repository.*;
 
 import org.springframework.http.HttpStatus;
@@ -125,7 +126,10 @@ public class SandboxOrderService {
                                 )
                 );
 
-        if (amount.signum() <= 0) {
+        try {
+            new GatewayPaymentValidator().toPaise(amount);
+            if (amount.precision() > 14 || amount.compareTo(new BigDecimal("999999999999.99")) > 0) throw new IllegalArgumentException();
+        } catch (IllegalArgumentException | ArithmeticException ex) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Invalid invoice amount"
@@ -152,7 +156,7 @@ public class SandboxOrderService {
         GatewayOrder order = new GatewayOrder();
 
         order.bookingId = bookingId;
-        order.reference = "sandbox_" + UUID.randomUUID();
+        order.reference = "sandbox_" + UUID.randomUUID().toString().replace("-", "");
         order.provider = "LOCAL_SANDBOX";
         order.amount = amount;
         order.currency = "INR";

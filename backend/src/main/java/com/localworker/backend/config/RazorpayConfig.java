@@ -1,9 +1,17 @@
+
 package com.localworker.backend.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class RazorpayConfig {
+
+    @Value("${RAZORPAY_KEY_ID:}")
+    private String keyId;
+
+    @Value("${RAZORPAY_KEY_SECRET:}")
+    private String keySecret;
 
     public String getProvider() {
         return "RAZORPAY";
@@ -15,6 +23,22 @@ public class RazorpayConfig {
 
     public String getMode() {
         return "TEST";
+    }
+
+    public String getKeyId() {
+        return keyId;
+    }
+
+    public String getKeySecret() {
+        return keySecret;
+    }
+
+    public boolean hasCredentials() {
+        return keyId != null
+                && keyId.startsWith("rzp_test_")
+                && keyId.length() > "rzp_test_".length()
+                && keySecret != null
+                && !keySecret.isBlank();
     }
 
     public boolean isLiveEnabled() {

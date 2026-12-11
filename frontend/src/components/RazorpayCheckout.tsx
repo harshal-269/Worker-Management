@@ -1,147 +1,72 @@
-import { useEffect, useState } from "react";
-import { CreditCard, ShieldCheck, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { CreditCard, ShieldCheck } from "lucide-react";
 import api from "../api/axios";
 
-type Props = {
-  bookingId: number;
+type Props = { bookingId: number; amount: number };
+type Action = "SUCCESS" | "FAIL" | "CANCEL";
+type SandboxOrder = {
+  reference: string;
   amount: number;
-};
-
-type GatewayStatus = {
+  status: string;
   provider: string;
-  enabled: boolean;
   mode: string;
 };
 
-export default function RazorpayCheckout({
-  bookingId,
-  amount,
-}: Props) {
-  const [gateway, setGateway] =
-    useState<GatewayStatus | null>(null);
-
-  const [loading, setLoading] = useState(true);
+export default function RazorpayCheckout({ bookingId, amount }: Props) {
+  const [order, setOrder] = useState<SandboxOrder | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [revision, setRevision] = useState(0);
+  const format = (value: number) => new Intl.NumberFormat("en-IN", {
+    style: "currency", currency: "INR",
+  }).format(value);
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadStatus() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const response = await api.get(
-          `/gateway-orders/booking/${bookingId}/status`
-        );
-
-        if (active) {
-          setGateway(response.data);
-        }
-      } catch {
-        if (active) {
-          setGateway(null);
-          setError("Unable to check gateway availability.");
-        }
-      } finally {
-        if (active) setLoading(false);
+  async function submit(action?: Action) {
+    if (busy || (action && order?.status !== "CREATED")) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = action && order
+        ? await api.post<SandboxOrder>(`/sandbox-orders/reference/${encodeURIComponent(order.reference)}/action`, { action })
+        : await api.post<SandboxOrder>(`/sandbox-orders/booking/${bookingId}`);
+      if (response.data.provider !== "LOCAL_SANDBOX" || response.data.mode !== "SANDBOX") {
+        throw new Error("Unexpected provider");
       }
+      setOrder(response.data);
+    } catch {
+      setError("Sandbox request could not be confirmed. Refresh the order before retrying an outcome.");
+    } finally {
+      setBusy(false);
     }
+  }
 
-    void loadStatus();
-
-    return () => {
-      active = false;
-    };
-  }, [bookingId, revision]);
-
-  const formattedAmount = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-  }).format(amount);
-
+  const open = order?.status === "CREATED";
+  const button = "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium disabled:opacity-50 dark:border-slate-600";
   return (
-    <section className="rounded-xl border border-slate-200
-      bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-
+    <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
       <div className="flex items-center gap-3">
-        <div className="rounded-lg bg-blue-50 p-3
-          text-blue-600 dark:bg-blue-950">
-          <CreditCard size={22} />
-        </div>
-
+        <div className="rounded-lg bg-blue-50 p-3 text-blue-600 dark:bg-blue-950"><CreditCard size={22} /></div>
         <div className="flex-1">
-          <h3 className="font-semibold">
-            Online payment
-          </h3>
-
-          <p className="text-xs text-slate-500">
-            Razorpay integration
-          </p>
+          <h3 className="font-semibold">Payment sandbox</h3>
+          <p className="text-xs text-slate-500">Local mock checkout · No real money</p>
         </div>
-
-        <span className="text-xs font-medium
-          text-slate-500">
-          {gateway?.mode ?? "Unavailable"}
-        </span>
       </div>
-
-      <div className="my-4 flex items-center
-        justify-between border-y border-slate-200
-        py-4 dark:border-slate-700">
-
-        <span className="text-sm text-slate-500">
-          Amount payable
-        </span>
-
-        <span className="text-xl font-semibold">
-          {formattedAmount}
-        </span>
+      <div className="my-4 flex items-center justify-between border-y border-slate-200 py-4 dark:border-slate-700">
+        <span className="text-sm text-slate-500">Test amount</span>
+        <span className="text-xl font-semibold">{format(order?.amount ?? amount)}</span>
       </div>
-
-      {loading ? (
-        <p className="text-sm text-slate-500">
-          Checking payment gateway...
-        </p>
-      ) : error ? (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-red-500">
-            {error}
-          </p>
-
-          <button
-            type="button"
-            onClick={() => setRevision((value) => value + 1)}
-            className="rounded-lg border p-2"
-            aria-label="Retry gateway status"
-          >
-            <RefreshCw size={16} />
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          disabled
-          className="w-full cursor-not-allowed rounded-lg
-            bg-slate-200 px-4 py-3 text-sm font-semibold
-            text-slate-500 dark:bg-slate-800"
-        >
-          {gateway?.enabled
-            ? "Checkout not connected"
-            : "Online gateway unavailable"}
-        </button>
-      )}
-
-      <div className="mt-3 flex items-center gap-2
-        text-xs text-slate-500">
-
-        <ShieldCheck size={15} />
-
-        <span>
-          External payment processing is not active.
-        </span>
-      </div>
+      {order && <div className="mb-3 space-y-1 text-sm" role="status">
+        <p>Status: {order.status.replaceAll("_", " ")}</p>
+        <p className="break-all text-xs text-slate-500">Test reference: {order.reference}</p>
+      </div>}
+      {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
+      {open && !error ? <div className="flex flex-wrap gap-2">
+        <button type="button" className={button} disabled={busy} onClick={() => void submit("SUCCESS")}>Simulate success</button>
+        <button type="button" className={button} disabled={busy} onClick={() => void submit("FAIL")}>Simulate failure</button>
+        <button type="button" className={button} disabled={busy} onClick={() => void submit("CANCEL")}>Cancel test</button>
+      </div> : <button type="button" disabled={busy} onClick={() => void submit()} className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">
+        {busy ? "Processing…" : error ? "Open sandbox order" : order ? "Start another test" : "Open mock checkout"}
+      </button>}
+      <div className="mt-3 flex items-center gap-2 text-xs text-slate-500"><ShieldCheck size={15}/><span>Test outcomes do not mark invoices paid or contact Razorpay.</span></div>
     </section>
   );
 }
