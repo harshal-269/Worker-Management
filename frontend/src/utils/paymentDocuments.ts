@@ -1,3 +1,4 @@
+import { bookingReference } from "./bookingDisplay";
 import { jsPDF } from "jspdf";
 
 type DocumentDetails = {
@@ -33,7 +34,7 @@ function createDocument(
   doc.text("TEST ENVIRONMENT", 20, 70);
 
   const rows = [
-    ["Booking ID", `#${details.bookingId}`],
+    ["Order reference", bookingReference(details.bookingId)],
     ["Reference", details.reference ?? "Not applicable"],
     ["Method", details.method ?? "Not applicable"],
     [
@@ -99,12 +100,12 @@ export function downloadInvoice(
   details: DocumentDetails
 ) {
   createDocument("Service Invoice", details)
-    .save(`LocalWorker-Invoice-${details.bookingId}.pdf`);
+    .save(`LocalWorker-Invoice-${bookingReference(details.bookingId)}.pdf`);
 }
 
 export function downloadReceipt(
   details: DocumentDetails
 ) {
   createDocument("Payment Receipt", details)
-    .save(`LocalWorker-Receipt-${details.bookingId}.pdf`);
+    .save(`LocalWorker-Receipt-${bookingReference(details.bookingId)}.pdf`);
 }

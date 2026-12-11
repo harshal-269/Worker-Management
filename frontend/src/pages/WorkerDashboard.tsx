@@ -1,3 +1,6 @@
+import { bookingReference } from "../utils/bookingDisplay";
+import { PaymentHistory } from "../components/PaymentPanel";
+import JobProgress from "../components/JobProgress";
 import { apiError } from "../utils/apiError";
 import { isAxiosError } from "axios";
 import api from "../api/axios";
@@ -26,6 +29,7 @@ import {
   ShieldCheck,
   Camera,
   Wrench,
+  Wallet,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import DashboardLayout, { type DashboardNavItem } from "../components/dashboard/DashboardLayout";
@@ -47,7 +51,7 @@ function WorkerDashboard() {
   const location = useLocation();
   const navigate = useNavigate();
   const routeSection = location.pathname.split("/").filter(Boolean).pop() || "overview";
-  const validSections = ["overview", "bookings", "bills", "services", "reviews", "profile", "settings"];
+  const validSections = ["overview", "bookings", "bills", "earnings", "services", "reviews", "profile", "settings"];
   const activeSection = validSections.includes(routeSection) ? routeSection : "overview";
 
   useEffect(() => {
@@ -491,6 +495,7 @@ function WorkerDashboard() {
   const dashboardNavItems: DashboardNavItem[] = [
     { label: "Overview", icon: LayoutDashboard, path: "overview" },
     { label: "My Jobs", icon: ClipboardList, path: "bookings", badge: pendingBookings },
+    { label: "Earnings (test)", icon: Wallet, path: "earnings" },
     { label: "My Services", icon: BriefcaseBusiness, path: "services" },
     { label: "Reviews", icon: Star, path: "reviews" },
     { label: "My Profile", icon: UserRound, path: "profile" },
@@ -501,6 +506,7 @@ function WorkerDashboard() {
     overview: "Overview",
     bookings: "My Jobs",
     bills: "My Bills",
+    earnings: "Earnings (test)",
     services: "My Services",
     reviews: "Reviews",
     profile: "My Profile",
@@ -583,6 +589,7 @@ function WorkerDashboard() {
           />
         )}
 
+{activeSection === "earnings" && <PaymentHistory worker />}
 {activeSection === "bills" && <WorkerBills bookings={bookings} />}
 
 {activeSection === "services" && (
@@ -1043,7 +1050,7 @@ function WorkerDashboard() {
                 {bookingDetailsLoading ? <p className="py-12 text-center text-sm text-gray-500">Loading booking details...</p> :
                   bookingDetailsError ? <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">{bookingDetailsError}</p> :
                   selectedBooking && <>
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gray-50 p-4"><span className="font-bold text-gray-900">Booking #{selectedBooking.accountBookingNumber ?? selectedBooking.id}</span><span className={`rounded-full px-3 py-1 text-xs font-bold ${getStatusStyle(selectedBooking.status)}`}>{getStatusLabel(selectedBooking.status)}</span></div>
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gray-50 p-4"><span className="font-bold text-gray-900">{bookingReference(selectedBooking.id)}</span><span className={`rounded-full px-3 py-1 text-xs font-bold ${getStatusStyle(selectedBooking.status)}`}>{getStatusLabel(selectedBooking.status)}</span></div>
                     <div className="mt-5 grid gap-4 sm:grid-cols-2">
                       <div><p className="text-xs font-semibold uppercase text-gray-400">Service</p><p className="mt-1 font-semibold text-gray-800">{selectedBooking.serviceName}</p></div>
                       <div><p className="text-xs font-semibold uppercase text-gray-400">Scheduled</p><p className="mt-1 font-semibold text-gray-800">{formatBookingDate(selectedBooking.scheduledAt)} {formatBookingTime(selectedBooking.scheduledAt)}</p></div>
@@ -1060,6 +1067,7 @@ function WorkerDashboard() {
                       )}
                     </div>
                     <div className="mt-6 rounded-2xl border border-emerald-100 p-5"><h3 className="font-bold text-gray-900">Customer information</h3><p className="mt-3 font-semibold text-gray-800">{selectedBooking.customerName || `Customer #${selectedBooking.customerId}`}</p><p className="mt-1 text-sm text-gray-600">{selectedBooking.customerEmail || "Email not available"}</p><p className="mt-1 text-sm text-gray-600">{selectedBooking.customerPhone || "Phone not available"}</p></div>
+                    <JobProgress status={selectedBooking.status} />
                     {(["ACCEPTED", "IN_PROGRESS", "COMPLETED"].includes(selectedBooking.status)) && <div className="mt-6 border-t border-slate-200 pt-5"><WorkerBills key={selectedBooking.id} bookings={[selectedBooking]} /></div>}
                   </>}
               </section>

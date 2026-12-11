@@ -1,3 +1,4 @@
+import { bookingReference } from "../utils/bookingDisplay";
 import { apiError } from "../utils/apiError";
 import { Skeleton, SuccessNotice } from "../components/ui/Primitives";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
@@ -829,7 +830,7 @@ function CustomerDashboard() {
                   bookingDetailsError ? <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">{bookingDetailsError}</p> :
                   selectedBooking && <>
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4">
-                      <span className="font-bold text-slate-900">Booking #{selectedBooking.accountBookingNumber ?? selectedBooking.id}</span>
+                      <span className="font-bold text-slate-900">{bookingReference(selectedBooking.id)}</span>
                       <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusStyles[selectedBooking.status] || statusStyles.PENDING}`}>{formatStatus(selectedBooking.status)}</span>
                     </div>
                     <BookingStatusTimeline status={selectedBooking.status} />

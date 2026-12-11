@@ -89,7 +89,7 @@ function Status({ status }: { status: string }) {
       }`}
     >
       {status === "PAID"
-        ? "Paid"
+        ? "Recorded (test)"
         : status === "FAILED"
           ? "Failed"
           : status === "CANCELLED"
@@ -503,7 +503,7 @@ export default function PaymentPanel({
 // PAYMENT HISTORY
 // ================================
 
-export function PaymentHistory() {
+export function PaymentHistory({ worker = false }: { worker?: boolean } = {}) {
   const [rows, setRows] = useState<Payment[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
@@ -629,7 +629,7 @@ export function PaymentHistory() {
         <div>
 
           <h2 className="text-2xl font-bold text-slate-900">
-            Payments
+            {worker ? "Earnings overview (test)" : "Payments"}
           </h2>
 
           <p className="text-sm text-slate-500">
