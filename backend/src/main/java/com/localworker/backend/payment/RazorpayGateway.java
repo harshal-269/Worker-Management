@@ -60,4 +60,17 @@ public class RazorpayGateway implements PaymentGateway {
                 order.status()
         );
     }
+
+    @Override
+    public GatewayPaymentValidator.PaymentDetails fetchPayment(
+            String paymentId
+    ) {
+        if (!isAvailable()) {
+            throw new IllegalStateException(
+                    "Razorpay is not configured."
+            );
+        }
+
+        return adapter.fetchPayment(paymentId);
+    }
 }

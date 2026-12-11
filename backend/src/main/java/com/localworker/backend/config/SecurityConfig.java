@@ -98,6 +98,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**")
                         .permitAll()
 
+                        // Razorpay server-to-server webhook; authenticity is checked by HMAC signature.
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/webhooks/razorpay")
+                        .permitAll()
+
                         // Images
                         .requestMatchers(HttpMethod.GET, "/api/images/**")
                         .permitAll()

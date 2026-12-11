@@ -1,3 +1,4 @@
+
 package com.localworker.backend.controller;
 
 import com.localworker.backend.model.GatewayOrder;
@@ -21,6 +22,21 @@ public class GatewayOrderController {
         this.gatewayOrderService = gatewayOrderService;
     }
 
+    // CREATE RAZORPAY ORDER
+
+    @PostMapping("/booking/{bookingId}")
+    public GatewayOrderService.CreateOrderResponse createOrder(
+            @PathVariable Long bookingId,
+            Authentication authentication
+    ) {
+        return gatewayOrderService.createOrder(
+                bookingId,
+                authentication
+        );
+    }
+
+    // GATEWAY STATUS
+
     @GetMapping("/booking/{bookingId}/status")
     public Map<String, Object> getStatus(
             @PathVariable Long bookingId,
@@ -32,6 +48,8 @@ public class GatewayOrderController {
         );
     }
 
+    // ORDER HISTORY
+
     @GetMapping("/booking/{bookingId}")
     public List<GatewayOrder> getOrderHistory(
             @PathVariable Long bookingId,
@@ -42,6 +60,8 @@ public class GatewayOrderController {
                 authentication
         );
     }
+
+    // ORDER LOOKUP
 
     @GetMapping("/reference/{reference}")
     public GatewayOrder getOrder(

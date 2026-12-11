@@ -1,3 +1,4 @@
+
 package com.localworker.backend.payment;
 
 import java.math.BigDecimal;
@@ -12,6 +13,10 @@ public interface PaymentGateway {
             String reference,
             BigDecimal amount,
             String currency
+    );
+
+    GatewayPaymentValidator.PaymentDetails fetchPayment(
+            String paymentId
     );
 
     record GatewayOrderResult(

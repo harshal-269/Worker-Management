@@ -13,6 +13,9 @@ public class RazorpayConfig {
     @Value("${RAZORPAY_KEY_SECRET:}")
     private String keySecret;
 
+    @Value("${RAZORPAY_WEBHOOK_SECRET:}")
+    private String webhookSecret;
+
     public String getProvider() {
         return "RAZORPAY";
     }
@@ -33,12 +36,21 @@ public class RazorpayConfig {
         return keySecret;
     }
 
+    public String getWebhookSecret() {
+        return webhookSecret;
+    }
+
     public boolean hasCredentials() {
         return keyId != null
                 && keyId.startsWith("rzp_test_")
                 && keyId.length() > "rzp_test_".length()
                 && keySecret != null
                 && !keySecret.isBlank();
+    }
+
+    public boolean hasWebhookSecret() {
+        return webhookSecret != null
+                && !webhookSecret.isBlank();
     }
 
     public boolean isLiveEnabled() {
