@@ -1,19 +1,19 @@
 import { bookingReference } from "../utils/bookingDisplay";
+
 import {
   downloadInvoice,
   downloadReceipt,
 } from "../utils/paymentDocuments";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
 
 import {
   
   WorkspacePagination } from "./WorkspacePagination";
 import { useWorkspacePagination } from "../hooks/useWorkspacePagination";
 
-import {
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+
 
 import { isAxiosError } from "axios";
 
@@ -129,6 +129,7 @@ export default function PaymentPanel({
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [revision, setRevision] = useState(0);
+  const actionLock = useRef(false);
 
   // ================================
   // LOAD PAYMENT
@@ -171,25 +172,31 @@ export default function PaymentPanel({
   // ================================
 
   async function act(action: string) {
-    setBusy(true);
-    setError("");
-
-    try {
-      const r = await api.post<Payment>(
-        `/payments/${bookingId}`,
-        {
-          action,
-          reference: p?.reference,
-        }
-      );
-
-      setP(r.data);
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setBusy(false);
-    }
+  if (actionLock.current || busy || !loaded) {
+    return;
   }
+
+  actionLock.current = true;
+  setBusy(true);
+  setError("");
+
+  try {
+    const r = await api.post<Payment>(
+      `/payments/${bookingId}`,
+      {
+        action,
+        reference: p?.reference,
+      }
+    );
+
+    setP(r.data);
+  } catch (e) {
+    setError(message(e));
+  } finally {
+    actionLock.current = false;
+    setBusy(false);
+  }
+}
 
   const button = (
     label: string,

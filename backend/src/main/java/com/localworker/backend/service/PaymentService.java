@@ -107,6 +107,31 @@ public class PaymentService {
   }
  }
 
+ // Match the database DECIMAL(14,2) constraint without rounding.
+ private BigDecimal invoiceAmount(Booking b) {
+  BigDecimal total = Optional.ofNullable(b.getVisitingCharge()).orElse(BigDecimal.ZERO);
+  if (total.signum() < 0 || b.getCharges() == null) throw conflict();
+  for (BookingCharge charge : b.getCharges()) {
+   if (charge == null || charge.getAmount() == null || charge.getAmount().signum() < 0) {
+    throw conflict();
+   }
+   total = total.add(charge.getAmount());
+  }
+  try {
+   total = total.setScale(2, java.math.RoundingMode.UNNECESSARY);
+  } catch (ArithmeticException ex) {
+   throw conflict();
+  }
+  if (total.signum() < 0 || total.precision() > 14) throw conflict();
+  return total;
+ }
+
+ private void ensureCurrentAmount(Payment p, Booking b) {
+  if (p.amount == null || p.amount.compareTo(invoiceAmount(b)) != 0) {
+   throw new ResponseStatusException(HttpStatus.CONFLICT, "Invoice amount changed; cancel and restart the pending payment");
+  }
+ }
+
  // ================= GET PAYMENT =================
 
  @Transactional(readOnly = true)
@@ -254,41 +279,22 @@ public class PaymentService {
    // Reuse an existing pending payment.
    if (p != null && "PENDING".equals(p.status)) {
 
-    if (p.method.equals(method)) {
+    if (Objects.equals(p.method, method)) {
+     ensureCurrentAmount(p, b);
      return p;
     }
 
     throw conflict();
    }
 
-   // Archive previous payment attempt.
+   // Validate the current invoice before archiving or replacing a record.
+   BigDecimal amount = invoiceAmount(b);
    if (p != null) {
-    attempts.save(
-            PaymentAttempt.snapshot(p)
-    );
+    attempts.save(PaymentAttempt.snapshot(p));
    }
-
    p = new Payment();
-
    p.bookingId = id;
-
-   // Calculate invoice amount on the server.
-   p.amount = Optional
-           .ofNullable(b.getVisitingCharge())
-           .orElse(BigDecimal.ZERO)
-           .add(
-                   b.getCharges()
-                           .stream()
-                           .map(BookingCharge::getAmount)
-                           .reduce(
-                                   BigDecimal.ZERO,
-                                   BigDecimal::add
-                           )
-           );
-
-   if (p.amount.signum() < 0) {
-    throw conflict();
-   }
+   p.amount = amount;
 
    p.method = method;
    p.status = "PENDING";
@@ -312,6 +318,7 @@ public class PaymentService {
            "DEMO_UPI".equals(p.method) &&
            action.equals("DEMO_SUCCESS")) {
 
+    ensureCurrentAmount(p, b);
     p.status = "PAID";
 
    } else if (c && action.equals("CANCEL")) {
@@ -328,6 +335,7 @@ public class PaymentService {
            "CASH".equals(p.method) &&
            action.equals("CONFIRM_CASH")) {
 
+    ensureCurrentAmount(p, b);
     p.status = "PAID";
 
    } else {

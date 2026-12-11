@@ -59,7 +59,14 @@ public class GatewayPaymentValidator {
             return invalid("Payment ID missing");
         }
 
-        if (toPaise(expectedAmount) != payment.amountInPaise()) {
+        long expectedPaise;
+        try {
+            expectedPaise = toPaise(expectedAmount);
+        } catch (IllegalArgumentException | ArithmeticException exception) {
+            return invalid("Invalid stored payment amount");
+        }
+
+        if (expectedPaise != payment.amountInPaise()) {
             return invalid("Payment amount mismatch");
         }
 
