@@ -1,6 +1,7 @@
 import { apiError } from "../../utils/apiError";
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
+import "./CustomerProfile.css";
 
 import {
   UserRound,
@@ -63,7 +64,7 @@ export default function CustomerProfile(props: Props) {
     finally { setPhotoBusy(false); }
   }
   return (
-    <div className="space-y-6">
+    <div className="lw-customer-profile space-y-6">
       {/* Profile header */}
       <section className="studio-intro relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 studio-intro-ink shadow-none shadow-blue-900/10 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />

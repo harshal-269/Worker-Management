@@ -9,6 +9,7 @@ import {
   Search,
   Star,
 } from "lucide-react";
+import "./CustomerOverview.css";
 
 type CustomerOverviewProps = {
   totalBookings: number;
@@ -35,38 +36,14 @@ export default function CustomerOverview({
   onFindWorkers,
 }: CustomerOverviewProps) {
   const stats = [
-    {
-      title: "Total bookings",
-      value: totalBookings,
-      subtitle: "All service requests",
-      icon: CalendarDays,
-      tone: "blue",
-    },
-    {
-      title: "Pending requests",
-      value: pendingBookings,
-      subtitle: "Awaiting confirmation",
-      icon: Clock3,
-      tone: "amber",
-    },
-    {
-      title: "Completed",
-      value: completedBookings,
-      subtitle: "Successfully finished",
-      icon: CheckCircle2,
-      tone: "green",
-    },
-    {
-      title: "Reviews given",
-      value: reviewsGiven,
-      subtitle: "Feedback you shared",
-      icon: Star,
-      tone: "violet",
-    },
+    { title: "Total bookings", value: totalBookings, subtitle: "All service requests", icon: CalendarDays, tone: "blue" },
+    { title: "Pending requests", value: pendingBookings, subtitle: "Awaiting confirmation", icon: Clock3, tone: "amber" },
+    { title: "Completed", value: completedBookings, subtitle: "Successfully finished", icon: CheckCircle2, tone: "green" },
+    { title: "Reviews given", value: reviewsGiven, subtitle: "Feedback you shared", icon: Star, tone: "violet" },
   ];
 
   const completion = totalBookings
-    ? Math.round((completedBookings / totalBookings) * 100)
+    ? Math.min(100, Math.round((completedBookings / totalBookings) * 100))
     : 0;
 
   return (

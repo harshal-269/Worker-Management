@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import api from "../../api/axios";
 import type { Booking } from "../CustomerDashboard";
+import "./CustomerBills.css";
 
 const formatStatus = (status?: string | null) =>
   (status ?? "UNKNOWN")
@@ -218,7 +219,7 @@ export default function CustomerBills({
   const pagination = useWorkspacePagination(matchingBills, invoiceFilter + "|" + invoiceSearch);
 
   return (
-    <div id="my-bills" className="lw-workspace scroll-mt-24 space-y-5">
+    <div id="my-bills" className="lw-workspace lw-customer-bills scroll-mt-24 space-y-5">
       {/* Header */}
       <section className="studio-intro relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 studio-intro-ink shadow-none shadow-blue-900/10 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />

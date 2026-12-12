@@ -1,4 +1,3 @@
-
 import {
   Settings,
   ShieldCheck,
@@ -8,23 +7,30 @@ import {
   Palette,
   Sparkles,
   Clock3,
+  ArrowRight,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import "./CustomerSettings.css";
 
 export default function CustomerSettings() {
+  const navigate = useNavigate();
+
   const settingsSections = [
     {
       icon: UserRound,
       title: "Account preferences",
       description:
-        "Manage your personal information from the My Profile section.",
+        "Manage your personal information, contact details and profile photo.",
       status: "Available",
       available: true,
+      action: "Manage through My Profile",
+      onSelect: () => navigate("/customer/dashboard/profile"),
     },
     {
       icon: Bell,
       title: "Notifications",
       description:
-        "Notification preferences and communication controls.",
+        "Notification preferences and communication controls for your account.",
       status: "Coming soon",
       available: false,
     },
@@ -32,7 +38,7 @@ export default function CustomerSettings() {
       icon: LockKeyhole,
       title: "Security & privacy",
       description:
-        "Additional account security and privacy controls.",
+        "Additional account security, session and privacy controls.",
       status: "Coming soon",
       available: false,
     },
@@ -47,116 +53,95 @@ export default function CustomerSettings() {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <section className="studio-intro relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 studio-intro-ink shadow-none shadow-blue-900/10 sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
-        <div className="pointer-events-none absolute -bottom-24 right-36 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl" />
-
-        <div className="relative">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border studio-intro-line studio-intro-soft px-3 py-1.5 text-xs font-semibold studio-intro-ink">
+    <div className="lw-customer-settings">
+      <section className="lw-settings-hero">
+        <div className="lw-settings-hero-copy">
+          <span className="lw-settings-kicker">
             <Settings size={14} />
             Customer workspace
-          </div>
-
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Settings
-          </h2>
-
-          <p className="mt-2 max-w-lg text-sm leading-6 studio-intro-ink">
-            Your workspace preferences and account configuration.
-            More personalization options are on the way.
+          </span>
+          <h2>Settings</h2>
+          <p>
+            Manage your account and workspace preferences from one place.
+            More controls will become available as LocalWorker grows.
           </p>
         </div>
-      </section>
-
-      {/* Settings introduction */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-none sm:p-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-emerald-700">
-            <Settings size={21} />
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-slate-900">
-              Workspace preferences
-            </h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Explore the available account options.
-            </p>
-          </div>
+        <div className="lw-settings-hero-art" aria-hidden="true">
+          <Settings size={54} strokeWidth={1.35} />
+          <span />
         </div>
       </section>
 
-      {/* Settings options */}
-      <section className="grid gap-4 sm:grid-cols-2">
-        {settingsSections.map((item) => {
-          const Icon = item.icon;
+      <section className="lw-settings-intro">
+        <div className="lw-settings-intro-icon">
+          <Settings size={20} />
+        </div>
+        <div>
+          <h3>Workspace preferences</h3>
+          <p>Quick access to the settings currently available to you.</p>
+        </div>
+        <span className="lw-settings-intro-count">1 available</span>
+      </section>
 
+      <section className="lw-settings-grid" aria-label="Settings options">
+        {settingsSections.map((item, index) => {
+          const Icon = item.icon;
           return (
             <article
               key={item.title}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-none transition hover:border-blue-200 hover:shadow-none sm:p-6"
+              className={`lw-settings-card${item.available ? " is-available" : ""}`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-emerald-700">
-                  <Icon size={22} />
+              <div className="lw-settings-card-top">
+                <div className="lw-settings-card-icon">
+                  <Icon size={21} strokeWidth={1.8} />
                 </div>
-
                 <span
-                  className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${
-                    item.available
-                      ? "bg-blue-50 text-emerald-700"
-                      : "bg-slate-100 text-slate-500"
-                  }`}
+                  className={`lw-settings-status${item.available ? " available" : ""}`}
                 >
                   {item.status}
                 </span>
               </div>
 
-              <h3 className="mt-5 font-semibold text-slate-900">
-                {item.title}
-              </h3>
-
-              <p className="mt-2 min-h-12 text-sm leading-6 text-slate-500">
-                {item.description}
-              </p>
+              <div className="lw-settings-card-content">
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </div>
 
               {item.available ? (
-                <div className="mt-5 flex items-center gap-2 text-xs font-bold text-emerald-700">
-                  <ShieldCheck size={15} />
-                  Manage through My Profile
-                </div>
+                <button
+                  type="button"
+                  className="lw-settings-action"
+                  onClick={item.onSelect}
+                >
+                  <ShieldCheck size={16} />
+                  {item.action}
+                  <ArrowRight size={15} className="lw-settings-action-arrow" />
+                </button>
               ) : (
-                <div className="mt-5 flex items-center gap-2 text-xs font-semibold text-slate-400">
+                <div className="lw-settings-future">
                   <Clock3 size={15} />
                   Planned for a future update
                 </div>
               )}
+              <span className="lw-settings-card-index">
+                {String(index + 1).padStart(2, "0")}
+              </span>
             </article>
           );
         })}
       </section>
 
-      {/* Coming soon banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-emerald-100 bg-blue-50/70 p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-100/70 blur-2xl" />
-
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-none">
-            <Sparkles size={23} />
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-emerald-950">
-              More control, coming soon
-            </h3>
-            <p className="mt-1 text-sm leading-6 text-emerald-800/70">
-              We're planning more ways to personalize your LocalWorker
-              experience. Additional settings will become available in
-              future updates.
-            </p>
-          </div>
+      <section className="lw-settings-coming">
+        <div className="lw-settings-coming-icon">
+          <Sparkles size={22} />
+        </div>
+        <div>
+          <h3>More control, coming soon</h3>
+          <p>
+            We're planning more ways to personalize your LocalWorker
+            experience. New settings will be introduced as their features
+            become available.
+          </p>
         </div>
       </section>
     </div>
