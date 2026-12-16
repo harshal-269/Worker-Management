@@ -25,6 +25,7 @@ Built with **Java 21, Spring Boot, React, TypeScript, and MySQL/TiDB**.
 - [Payment Integration](#payment-integration)
 - [Documentation](#documentation)
 - [Project Status](#project-status)
+- [License](#license)
 - [Author](#author)
 
 ## Overview
@@ -441,6 +442,10 @@ See [Payment Workflow Documentation](docs/payment-workflow.md).
 LocalWorker is an actively developed portfolio project. Core authentication, role-based workspaces, service booking, job management, billing, and payment test workflows are implemented.
 
 The project continues to receive incremental improvements. Further work includes expanding worker scheduling capabilities, independent database concurrency verification, and a complete production-readiness review.
+
+## License
+
+This project is **proprietary** and is provided under an **All Rights Reserved** notice. No permission is granted to copy, modify, redistribute, or create derivative works from this repository without prior written permission from the copyright holder. See the [`LICENSE`](LICENSE) file for the full notice.
 
 ## Author
 
