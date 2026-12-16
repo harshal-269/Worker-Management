@@ -4,6 +4,7 @@
 
 LocalWorker provides separate workspaces for customers, workers, and administrators. Customers can discover professionals, book services, track jobs, review bills, and view payment records. Workers can manage services, respond to bookings, update job progress, and submit bills. Administrators manage users, worker approvals, and the service catalog.
 
+**Live Demo:** [workermanagement.vercel.app](https://workermanagement.vercel.app/)  
 **Built with:** Java 21 · Spring Boot · React · TypeScript · MySQL/TiDB
 
 ---
