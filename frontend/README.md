@@ -1,75 +1,130 @@
-# React + TypeScript + Vite
+# LocalWorker Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The LocalWorker frontend is a React single-page application built with React 19, TypeScript, and Vite. It provides public authentication pages and role-specific customer, worker, and administrator workspaces.
 
-Currently, two official plugins are available:
+For the complete product overview and backend setup, see the [root README](../README.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Technology
 
-## React Compiler
+- React 19 and TypeScript
+- Vite 8
+- React Router for client-side routing
+- Axios for REST API communication
+- Tailwind CSS 4 and component-level CSS
+- Lucide React for icons
+- jsPDF for invoice and receipt documents
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Requirements
 
-## Expanding the ESLint configuration
+- Node.js and npm
+- A running LocalWorker backend (default: `http://localhost:8080`)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Setup
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+From this directory:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The Vite development server is configured for `http://localhost:5174` and uses strict port selection.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Available scripts
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Run TypeScript project builds and create the production bundle |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Preview the production build locally |
 
+Before creating a deployment build:
+
+```bash
+npm run lint
+npm run build
 ```
+
+The generated production assets are written to `dist/`.
+
+## API configuration
+
+The Axios client is defined in `src/api/axios.ts`. By default, it sends requests to:
+
+```text
+http://localhost:8080/api
+```
+
+To point the frontend at another backend, create a local `.env` file in this directory:
+
+```env
+VITE_API_BASE_URL=https://your-backend.example.com/api
+```
+
+Use the actual backend URL for your environment. Vite exposes `VITE_*` values to browser code, so **never store passwords, API secrets, JWT signing keys, or private provider credentials in frontend environment variables**.
+
+The Axios client includes credential support, attaches the current access token, and coordinates refresh requests when an authenticated API call receives an eligible unauthorized response. The backend must be configured with the matching frontend origin and cookie/CORS settings.
+
+## Source layout
+
+```text
+src/
+├── api/             # Axios client and API service modules
+├── assets/          # Images, logos, and static assets
+├── components/      # Shared UI, payment, order, and dashboard components
+│   ├── dashboard/
+│   ├── theme/
+│   └── ui/
+├── hooks/           # Reusable customer, worker, and pagination hooks
+├── pages/           # Public pages and role-specific screens
+│   ├── customer/
+│   └── worker/
+├── routes/          # Protected route handling
+├── types/           # Shared TypeScript domain types
+└── utils/           # API errors, booking display, documents, and helpers
+```
+
+## Application routes
+
+The main route groups are:
+
+| Route | Purpose |
+|---|---|
+| `/` | Public landing page |
+| `/login` | Sign in |
+| `/register` | Registration |
+| `/forgot-password` | Password recovery |
+| `/oauth2/callback` | OAuth callback handling |
+| `/select-role` | Role selection |
+| `/customer/dashboard/*` | Customer workspace (CUSTOMER role) |
+| `/worker/dashboard/*` | Worker workspace (WORKER role) |
+| `/admin/dashboard` | Administrator workspace (ADMIN role) |
+
+Frontend route protection improves navigation and user experience. It is not a security boundary by itself; the backend must independently enforce authorization for every protected operation.
+
+## Themes and shared components
+
+- Theme state and theme controls are managed under `src/components/theme/`.
+- Shared UI primitives are under `src/components/ui/`.
+- Dashboard layout and reusable workspace components live under `src/components/`.
+
+When adding a page, prefer existing shared components and hooks where appropriate. Keep page-specific styles scoped to their page to avoid unintended changes elsewhere.
+
+## Deployment
+
+The repository includes `vercel.json` for SPA route rewrites. Configure the Vercel project with:
+
+- Root directory: `frontend`
+- Build command: `npm run build`
+- Output directory: `dist`
+- Environment variable: `VITE_API_BASE_URL` pointing to the deployed backend API
+
+Also configure the backend's allowed frontend origin to match the deployed site.
+
+## Related documentation
+
+- [Project overview and full-stack setup](../README.md)
+- [Architecture](../docs/architecture.md)
+- [API reference](../docs/api-reference.md)
+- [Deployment](../docs/deployment.md)
